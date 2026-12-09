@@ -150,11 +150,12 @@ export default function App() {
   const [previewDoc, setPreviewDoc] = useState<any | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  // POS State
+  // POS & RDKK State
   const [posSeason, setPosSeason] = useState('mt1');
   const [posFarmerSearch, setPosFarmerSearch] = useState('');
   const [posFarmerResultsOpen, setPosFarmerResultsOpen] = useState(false);
-  const [selectedFarmerNik, setSelectedFarmerNik] = useState<string | null>('3209011504780001');
+  const [selectedFarmerId, setSelectedFarmerId] = useState<string | null>(null);
+  const [editingFarmerKey, setEditingFarmerKey] = useState<string | null>(null);
   const [redeemerMode, setRedeemerMode] = useState<'direct' | 'proxy'>('direct');
   const [proxyData, setProxyData] = useState({
     nik: '',
@@ -323,8 +324,8 @@ export default function App() {
 
   // Selected farmer object
   const selectedFarmer = useMemo(() => {
-    return appState.farmers.find((f: any) => f.nik === selectedFarmerNik) || appState.farmers[0];
-  }, [appState.farmers, selectedFarmerNik]);
+    return appState.farmers.find((f: any) => f.id === selectedFarmerId || `${f.nik}_${f.commodity}` === selectedFarmerId || f.nik === selectedFarmerId) || appState.farmers[0];
+  }, [appState.farmers, selectedFarmerId]);
 
   const activeSeasonData = selectedFarmer ? selectedFarmer.seasons[posSeason] : { ureaAlloc: 0, ureaUsed: 0, phonskaAlloc: 0, phonskaUsed: 0 };
   const remUrea = Math.max(0, (activeSeasonData.ureaAlloc || 0) - (activeSeasonData.ureaUsed || 0));
@@ -428,7 +429,9 @@ export default function App() {
 
     // Update farmer used quota & stock
     const updatedFarmers = appState.farmers.map((f: any) => {
-      if (f.nik === selectedFarmer.nik) {
+      const fKey = f.id || `${f.nik}_${f.commodity}`;
+      const selKey = selectedFarmer.id || `${selectedFarmer.nik}_${selectedFarmer.commodity}`;
+      if (fKey === selKey || (f.nik === selectedFarmer.nik && f.commodity === selectedFarmer.commodity)) {
         const sData = f.seasons[posSeason];
         return {
           ...f,
@@ -830,17 +833,20 @@ export default function App() {
                   <div className="space-y-1.5">
                     <label className="block text-xs font-semibold text-slate-600">Pilih Petani Pemilik Kuota e-RDKK *</label>
                     <select
-                      value={selectedFarmerNik || ''}
-                      onChange={(e) => setSelectedFarmerNik(e.target.value)}
+                      value={selectedFarmerId || ''}
+                      onChange={(e) => setSelectedFarmerId(e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-900"
                     >
-                      {appState.farmers.map((f: any) => (
-                        <option key={f.nik} value={f.nik}>
-                          {f.name} — NIK: {f.nik} [{f.poktan} / {f.commodity}]
-                        </option>
-                      ))}
+                      {appState.farmers.map((f: any) => {
+                        const fKey = f.id || `${f.nik}_${f.commodity}`;
+                        return (
+                          <option key={fKey} value={fKey}>
+                            {f.name} — NIK: {f.nik} [Komoditas: {f.commodity} | Poktan: {f.poktan}]
+                          </option>
+                        );
+                      })}
                     </select>
-                    <p className="text-[11px] text-slate-500">Nama petani terdaftar di e-RDKK kios (termasuk penambahan kelompok tani / KDMP).</p>
+                    <p className="text-[11px] text-slate-500">Nama petani terdaftar di e-RDKK kios (mendukung multi-komoditas per NIK).</p>
                   </div>
 
                   {/* Selected Farmer Quota Card */}
@@ -1396,6 +1402,7 @@ export default function App() {
                                 <button
                                   onClick={() => {
                                     setRdkkEditMode('edit');
+                                    setEditingFarmerKey(f.id || `${f.nik}_${f.commodity}`);
                                     setRdkkForm({
                                       nik: f.nik,
                                       name: f.name,
@@ -1417,7 +1424,7 @@ export default function App() {
                                 </button>
                                 <button
                                   onClick={() => {
-                                    setSelectedFarmerNik(f.nik);
+                                    setSelectedFarmerId(f.id || `${f.nik}_${f.commodity}`);
                                     setActiveTab('pos');
                                   }}
                                   className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]"
