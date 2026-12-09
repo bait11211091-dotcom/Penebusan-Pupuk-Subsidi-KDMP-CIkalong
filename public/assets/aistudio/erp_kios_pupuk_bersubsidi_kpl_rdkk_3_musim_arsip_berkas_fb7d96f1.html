@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERP Kios Pupuk Bersubsidi (KPL) - RDKK 3 Musim & i-Pubers</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            agri: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    canvas.sig-pad { touch-action: none; cursor: crosshair; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-container, #print-container * { visibility: visible; }
+      #print-container {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+        padding: 16px;
+        z-index: 9999;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-agri-200 selection:text-agri-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Hidden Print Container untuk Struk & Blanko Surat Kuasa -->
+  <div id="print-container" class="hidden"></div>
+
+  <!-- Layout Wrapper -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden bg-agri-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-agri-600 p-2 rounded-lg">
+          <i data-lucide="sprout" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-sm leading-tight">ERP KPL Pupuk Subsidi</h1>
+          <p class="text-[11px] text-agri-200">Urea & Phonska • RDKK 3 Musim</p>
+        </div>
+      </div>
+      <button id="mobile-menu-btn" class="p-2 rounded-lg bg-agri-800 hover:bg-agri-700 text-white">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </header>
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-slate-900 text-slate-200 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 border-r border-slate-800 shrink-0">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="bg-gradient-to-br from-agri-500 to-agri-700 p-2.5 rounded-xl shadow-lg shadow-agri-900/40">
+            <i data-lucide="sprout" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-white tracking-tight text-base">SIPUPUK KPL</span>
+              <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-agri-500/20 text-agri-400 border border-agri-500/30">v2.0</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Kios Resmi: KPL-JB-320901</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="lg:hidden text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Kios Price Info Card -->
+      <div class="mx-4 mt-4 p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Harga Kios (Per Kg)</span>
+          <button onclick="openPriceModal()" class="text-[11px] font-semibold text-agri-400 hover:text-agri-300 flex items-center gap-1">
+            <i data-lucide="edit-3" class="w-3 h-3"></i> Edit
+          </button>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-300">Urea (50kg = Rp 90rb):</span>
+          <span id="sidebar-price-urea" class="font-bold text-white">Rp 1.800/kg</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-300">Phonska (50kg = Rp 92rb):</span>
+          <span id="sidebar-price-phonska" class="font-bold text-white">Rp 1.840/kg</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard Ringkasan</span>
+        </button>
+
+        <button onclick="switchTab('pos')" data-tab="pos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <span>Input Penjualan (POS)</span>
+          <span class="ml-auto text-[10px] bg-agri-600 text-white px-2 py-0.5 rounded-full font-semibold">Kg</span>
+        </button>
+
+        <button onclick="switchTab('rdkk')" data-tab="rdkk" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="table-2" class="w-4 h-4"></i>
+          <span>Data RDKK (3 Musim)</span>
+        </button>
+
+        <button onclick="switchTab('vault')" data-tab="vault" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="folder-archive" class="w-4 h-4"></i>
+          <span>Arsip Berkas & Formulir</span>
+          <span id="sidebar-vault-count" class="ml-auto text-[10px] bg-slate-700 text-slate-200 px-2 py-0.5 rounded-full font-semibold">0</span>
+        </button>
+
+        <button onclick="switchTab('stock')" data-tab="stock" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="package-plus" class="w-4 h-4"></i>
+          <span>Stok Masuk (DO)</span>
+        </button>
+
+        <button onclick="switchTab('history')" data-tab="history" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span>Riwayat & Laporan F6</span>
+        </button>
+      </nav>
+
+      <!-- Footer Demo Reset -->
+      <div class="p-4 border-t border-slate-800 space-y-2">
+        <button onclick="openModal('reset-modal')" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 border border-slate-700 hover:border-rose-800 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset Data Simulasi</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+      <!-- ==================== TAB 1: DASHBOARD RINGKASAN ==================== -->
+      <section id="tab-dashboard" class="tab-section space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Dashboard Operasional Kios (KPL)</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Ringkasan stok gudang (kg), alokasi e-RDKK 3 musim tanam, dan transaksi penebusan.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openPriceModal()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs rounded-xl shadow-xs transition-all">
+              <i data-lucide="tag" class="w-4 h-4 text-agri-600"></i>
+              <span>Atur Harga Pupuk</span>
+            </button>
+            <button onclick="switchTab('pos')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-agri-600 hover:bg-agri-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Input Penjualan Baru</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Low Stock Alert Banner -->
+        <div id="dashboard-alert-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+          <div class="p-2 bg-amber-100 text-amber-700 rounded-xl shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div class="flex-1">
+            <h4 class="text-sm font-bold text-amber-900">Peringatan Stok Gudang Menipis!</h4>
+            <p id="dashboard-alert-text" class="text-xs text-amber-800 mt-0.5"></p>
+          </div>
+          <button onclick="switchTab('stock')" class="text-xs font-semibold text-amber-900 underline hover:text-amber-700 shrink-0">Input DO Masuk</button>
+        </div>
+
+        <!-- Stok Fisik Gudang (Urea & NPK Phonska) + KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- Stok Urea -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Stok Urea</span>
+              <span id="dash-urea-price-badge" class="text-xs font-semibold text-slate-500">Rp 1.800/kg</span>
+            </div>
+            <p id="dash-stock-urea" class="text-3xl font-extrabold text-slate-900 mt-3">0 <span class="text-base font-semibold text-slate-500">kg</span></p>
+            <p id="dash-stock-urea-sak" class="text-xs text-slate-500 mt-1">Setara 0 karung (50 kg)</p>
+          </div>
+
+          <!-- Stok NPK Phonska -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">Stok NPK Phonska</span>
+              <span id="dash-phonska-price-badge" class="text-xs font-semibold text-slate-500">Rp 1.840/kg</span>
+            </div>
+            <p id="dash-stock-phonska" class="text-3xl font-extrabold text-slate-900 mt-3">0 <span class="text-base font-semibold text-slate-500">kg</span></p>
+            <p id="dash-stock-phonska-sak" class="text-xs text-slate-500 mt-1">Setara 0 karung (50 kg)</p>
+          </div>
+
+          <!-- Total Omzet Penebusan -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Omzet Penebusan</span>
+              <div class="p-2 bg-agri-50 text-agri-600 rounded-xl">
+                <i data-lucide="banknote" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p id="dash-total-rp" class="text-2xl font-extrabold text-slate-900 mt-3">Rp 0</p>
+            <p id="dash-total-kg-sold" class="text-xs text-slate-500 mt-1">Total tersalur: 0 kg</p>
+          </div>
+
+          <!-- Total Transaksi & Diwakilkan -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Jumlah Transaksi</span>
+              <div class="p-2 bg-purple-50 text-purple-600 rounded-xl">
+                <i data-lucide="users-round" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p id="dash-total-tx" class="text-2xl font-extrabold text-slate-900 mt-3">0 Transaksi</p>
+            <p id="dash-proxy-tx" class="text-xs text-amber-700 font-medium mt-1">0 via Perwakilan / Surat Kuasa</p>
+          </div>
+        </div>
+
+        <!-- Realisasi Penyaluran per Musim Tanam (MT-1, MT-2, MT-3) & Transaksi Terbaru -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Realisasi Penyaluran e-RDKK per Musim Tanam</h3>
+                <p class="text-xs text-slate-500">Perbandingan volume tertebus (kg) terhadap total alokasi petani di MT-1, MT-2, dan MT-3</p>
+              </div>
+              <button onclick="switchTab('rdkk')" class="text-xs font-semibold text-agri-600 hover:text-agri-700">Lihat Tabel RDKK →</button>
+            </div>
+            <div id="dash-season-progress" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Transaksi Terakhir -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-slate-900">Penebusan Terakhir</h3>
+              <button onclick="switchTab('history')" class="text-xs font-semibold text-agri-600 hover:text-agri-700">Semua</button>
+            </div>
+            <div id="dash-recent-tx" class="space-y-3 flex-1">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: INPUT PENJUALAN (POS - SATUAN KG & PERWAKILAN) ==================== -->
+      <section id="tab-pos" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-2xl font-bold text-slate-900">Input Penjualan Pupuk Subsidi (Satuan Kg)</h2>
+              <span class="px-2.5 py-0.5 text-xs font-bold bg-agri-100 text-agri-800 rounded-full border border-agri-200">Urea & Phonska</span>
+            </div>
+            <p class="text-sm text-slate-500 mt-0.5">Mendukung penebusan langsung maupun penebusan oleh orang luar RDKK atas nama petani terdaftar.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Column: Form Input Penjualan (7 cols) -->
+          <div class="xl:col-span-7 space-y-5">
+
+            <!-- Langkah 1: Pilih Musim Tanam & Petani Pemilik RDKK -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-agri-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+                  <span>Musim Tanam & Pemilik Kuota RDKK</span>
+                </h3>
+                <!-- Selector Musim Tanam -->
+                <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                  <button type="button" onclick="setPosSeason('mt1')" id="pos-season-mt1" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-agri-600 text-white shadow-xs transition-all">MT-1</button>
+                  <button type="button" onclick="setPosSeason('mt2')" id="pos-season-mt2" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">MT-2</button>
+                  <button type="button" onclick="setPosSeason('mt3')" id="pos-season-mt3" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">MT-3</button>
+                </div>
+              </div>
+
+              <!-- Search Petani RDKK -->
+              <div class="relative">
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Cari NIK (16 Digit) atau Nama Petani Terdaftar e-RDKK</label>
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="pos-farmer-search" placeholder="Ketik NIK atau nama petani pemilik RDKK..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-agri-500 focus:bg-white transition-all" autocomplete="off" />
+                </div>
+                <div id="pos-farmer-results" class="hidden absolute z-20 w-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
+              </div>
+
+              <!-- Quick Select Chips -->
+              <div>
+                <p class="text-[11px] font-medium text-slate-400 mb-1.5">Pilih Cepat Petani RDKK:</p>
+                <div id="pos-quick-farmers" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Kartu Info Petani Pemilik RDKK & Sisa Kuota Musim Terpilih -->
+              <div id="pos-selected-farmer-card" class="hidden p-4 rounded-xl bg-agri-50/70 border border-agri-200 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-agri-200/80 pb-2.5">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h4 id="pos-f-name" class="font-bold text-slate-900 text-base">-</h4>
+                      <span id="pos-f-commodity-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-agri-600 text-white">-</span>
+                    </div>
+                    <p class="text-xs text-slate-600 font-mono mt-0.5">NIK Pemilik RDKK: <strong id="pos-f-nik">-</strong></p>
+                  </div>
+                  <div class="text-left sm:text-right text-xs text-slate-600">
+                    <p>Poktan: <strong id="pos-f-poktan" class="text-slate-800">-</strong></p>
+                    <p>Luas Lahan: <strong id="pos-f-land" class="text-slate-800">-</strong></p>
+                  </div>
+                </div>
+
+                <!-- Sisa Kuota Musim Aktif -->
+                <div>
+                  <p class="text-xs font-bold text-slate-700 mb-2 flex items-center justify-between">
+                    <span>Sisa Kuota Tersedia pada <span id="pos-active-season-label" class="text-agri-700 uppercase">MT-1</span>:</span>
+                    <span class="text-[11px] font-normal text-slate-500">Dalam satuan Kilogram (kg)</span>
+                  </p>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white p-3 rounded-xl border border-emerald-200">
+                      <span class="text-[11px] font-semibold text-emerald-700 block">Pupuk Urea (<span id="pos-card-urea-price">Rp 1.800/kg</span>)</span>
+                      <div class="flex items-baseline justify-between mt-1">
+                        <strong id="pos-f-rem-urea" class="text-lg font-extrabold text-slate-900">0 kg</strong>
+                        <span id="pos-f-alloc-urea" class="text-[11px] text-slate-400">Alokasi: 0 kg</span>
+                      </div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-blue-200">
+                      <span class="text-[11px] font-semibold text-blue-700 block">NPK Phonska (<span id="pos-card-phonska-price">Rp 1.840/kg</span>)</span>
+                      <div class="flex items-baseline justify-between mt-1">
+                        <strong id="pos-f-rem-phonska" class="text-lg font-extrabold text-slate-900">0 kg</strong>
+                        <span id="pos-f-alloc-phonska" class="text-[11px] text-slate-400">Alokasi: 0 kg</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Langkah 2: Mode Jenis Penebus (Langsung vs Diwakilkan Orang Luar RDKK) -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-agri-600 text-white text-xs flex items-center justify-center font-bold">2</span>
+                  <span>Identitas Orang yang Menebus Pupuk</span>
+                </h3>
+              </div>
+
+              <!-- Toggle Pilihan Penebus -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" id="redeemer-btn-direct" onclick="setRedeemerMode('direct')" class="p-3.5 rounded-xl border-2 border-agri-600 bg-agri-50/70 text-left transition-all">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-agri-900">A. Penebus Langsung</span>
+                    <i data-lucide="user-check" class="w-4 h-4 text-agri-600"></i>
+                  </div>
+                  <p class="text-[11px] text-slate-600 mt-1">Petani pemilik nama di RDKK datang menebus sendiri.</p>
+                </button>
+
+                <button type="button" id="redeemer-btn-proxy" onclick="setRedeemerMode('proxy')" class="p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-300 text-left transition-all">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-800">B. Diwakilkan (Orang Luar RDKK)</span>
+                    <i data-lucide="user-plus" class="w-4 h-4 text-amber-600"></i>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-1">Orang luar tidak terdaftar RDKK menebus atas nama pemilik RDKK.</p>
+                </button>
+              </div>
+
+              <!-- Panel Khusus Jika Diwakilkan (Orang Luar RDKK) -->
+              <div id="proxy-details-panel" class="hidden p-4 rounded-xl bg-amber-50/80 border border-amber-300 space-y-4">
+                <div class="flex items-start gap-2.5 border-b border-amber-200 pb-3">
+                  <i data-lucide="file-warning" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
+                  <div class="text-xs">
+                    <p class="font-bold text-amber-950">Aturan Penebusan Diwakilkan (Atas Nama Petani RDKK):</p>
+                    <p class="text-amber-800 mt-0.5">Wajib mencatat NIK & identitas pengambil serta melampirkan KTP pemilik RDKK + Surat Kuasa sah agar transaksi dapat dipertanggungjawabkan saat audit.</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">NIK Perwakilan / Pengambil (16 Digit) *</label>
+                    <input type="text" id="proxy-nik" maxlength="16" placeholder="Contoh: 320901xxxxxxxxxx" oninput="evaluatePosValidation()" class="w-full px-3 py-2 text-xs font-mono bg-white border border-amber-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Perwakilan *</label>
+                    <input type="text" id="proxy-name" placeholder="Nama orang yang datang menebus" oninput="evaluatePosValidation()" class="w-full px-3 py-2 text-xs bg-white border border-amber-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Hubungan / Dasar Kuasa *</label>
+                    <select id="proxy-relation" onchange="evaluatePosValidation()" class="w-full px-3 py-2 text-xs bg-white border border-amber-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                      <option value="Anggota Keluarga (1 KK)">Anggota Keluarga (1 Kartu Keluarga)</option>
+                      <option value="Penerima Surat Kuasa Resmi">Penerima Surat Kuasa Bermaterai / Desa</option>
+                      <option value="Pengurus Poktan (Penebusan Kolektif)">Pengurus Poktan (Kuasa Kolektif)</option>
+                      <option value="Penggarap Lahan / Penyewa Sah">Penggarap Lahan (Dengan Kuasa Pemilik)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nomor / Keterangan Surat Kuasa *</label>
+                    <input type="text" id="proxy-letter-no" placeholder="Contoh: SK-012/POKTAN/2026 atau KK No..." oninput="evaluatePosValidation()" class="w-full px-3 py-2 text-xs bg-white border border-amber-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  </div>
+                </div>
+
+                <!-- Checklist Berkas Fisik Perwakilan -->
+                <div class="space-y-2 pt-1">
+                  <p class="text-xs font-bold text-amber-950">Checklist Verifikasi Berkas Fisik Wajib:</p>
+                  <label class="flex items-center gap-2.5 text-xs text-slate-800 cursor-pointer">
+                    <input type="checkbox" id="proxy-chk-owner-ktp" onchange="evaluatePosValidation()" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
+                    <span>KTP Asli / Fotokopi Petani Pemilik RDKK telah diperiksa</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 text-xs text-slate-800 cursor-pointer">
+                    <input type="checkbox" id="proxy-chk-rep-ktp" onchange="evaluatePosValidation()" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
+                    <span>KTP Asli Perwakilan / Orang yang Menebus telah dicocokkan</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 text-xs text-slate-800 cursor-pointer">
+                    <input type="checkbox" id="proxy-chk-letter" onchange="evaluatePosValidation()" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500" />
+                    <span>Surat Kuasa Penebusan / Bukti 1 KK telah diserahkan ke kios</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Langkah 3: Input Jumlah Penebusan dalam Kilogram (kg) -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-agri-600 text-white text-xs flex items-center justify-center font-bold">3</span>
+                  <span>Jumlah Penebusan (Hitung Murni per Kg)</span>
+                </h3>
+                <span class="text-xs font-semibold text-slate-500">Bisa tebus Urea, Phonska, atau keduanya</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Input Urea (kg) -->
+                <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm text-emerald-950">Pupuk Urea</span>
+                    <span id="pos-label-price-urea" class="text-xs font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200">Rp 1.800 / kg</span>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Jumlah Tebus Urea (kg)</label>
+                    <div class="relative">
+                      <input type="number" id="pos-qty-urea" min="0" step="1" value="50" oninput="evaluatePosValidation()" class="w-full pl-3.5 pr-12 py-2.5 text-base font-extrabold bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                      <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">kg</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between text-xs pt-1">
+                    <span class="text-slate-500">Subtotal Urea:</span>
+                    <strong id="pos-sub-urea" class="text-emerald-800">Rp 90.000</strong>
+                  </div>
+                </div>
+
+                <!-- Input NPK Phonska (kg) -->
+                <div class="p-4 rounded-xl bg-blue-50/50 border border-blue-200 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm text-blue-950">NPK Phonska</span>
+                    <span id="pos-label-price-phonska" class="text-xs font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200">Rp 1.840 / kg</span>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Jumlah Tebus Phonska (kg)</label>
+                    <div class="relative">
+                      <input type="number" id="pos-qty-phonska" min="0" step="1" value="0" oninput="evaluatePosValidation()" class="w-full pl-3.5 pr-12 py-2.5 text-base font-extrabold bg-white border border-blue-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                      <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">kg</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between text-xs pt-1">
+                    <span class="text-slate-500">Subtotal Phonska:</span>
+                    <strong id="pos-sub-phonska" class="text-blue-800">Rp 0</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Preset Kg Buttons -->
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-slate-400 font-medium">Isi Cepat:</span>
+                <button type="button" onclick="quickFillKg(25, 0)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">25 kg Urea</button>
+                <button type="button" onclick="quickFillKg(50, 0)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">50 kg Urea (Rp 90rb)</button>
+                <button type="button" onclick="quickFillKg(0, 50)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">50 kg Phonska (Rp 92rb)</button>
+                <button type="button" onclick="quickFillKg(50, 50)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">50 kg Urea + 50 kg Phonska</button>
+              </div>
+
+              <!-- Total Bayar Bar -->
+              <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1.5">Metode Pembayaran</label>
+                  <div class="flex items-center gap-3">
+                    <label class="inline-flex items-center gap-2 text-xs cursor-pointer">
+                      <input type="radio" name="payment_method" value="Tunai (KTP / Kuasa)" checked class="text-agri-600 focus:ring-agri-500" />
+                      <span class="font-semibold text-slate-700">Tunai di Kios</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 text-xs cursor-pointer">
+                      <input type="radio" name="payment_method" value="Kartu Tani (EDC)" class="text-agri-600 focus:ring-agri-500" />
+                      <span class="font-semibold text-slate-700">Kartu Tani</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="bg-agri-900 text-white px-5 py-3 rounded-xl text-right">
+                  <span id="pos-total-kg-badge" class="text-[11px] uppercase tracking-wider text-agri-300 block">Total Berat: 50 kg</span>
+                  <span id="pos-grand-total" class="text-2xl font-extrabold">Rp 90.000</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Langkah 4: Verifikasi & Tanda Tangan Digital -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-agri-600 text-white text-xs flex items-center justify-center font-bold">4</span>
+                <span>Verifikasi KTP & Tanda Tangan Digital Penerima</span>
+              </h3>
+
+              <label id="direct-ktp-wrapper" class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70 transition-colors">
+                <input type="checkbox" id="pos-ktp-verified" onchange="evaluatePosValidation()" class="mt-0.5 w-4 h-4 rounded text-agri-600 focus:ring-agri-500" />
+                <div class="text-xs">
+                  <span class="font-bold text-slate-800 block">KTP Asli Petani Pemilik RDKK telah diperiksa & sesuai</span>
+                  <span class="text-slate-500">Wajib dicentang sebagai bukti serah terima barang bersubsidi.</span>
+                </div>
+              </label>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label id="sig-owner-label" class="text-xs font-semibold text-slate-600">Tanda Tangan Digital Petani Penerima</label>
+                  <button type="button" onclick="clearSignaturePad()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1">
+                    <i data-lucide="eraser" class="w-3.5 h-3.5"></i> Hapus TTD
+                  </button>
+                </div>
+                <div class="relative rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 overflow-hidden">
+                  <canvas id="signature-pad" class="sig-pad w-full h-36 block"></canvas>
+                  <div id="sig-placeholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+                    Goreskan tanda tangan penerima di sini...
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Mesin Validasi Aturan Real-Time (5 cols) -->
+          <div class="xl:col-span-5 space-y-5 xl:sticky xl:top-6">
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-agri-600"></i>
+                    <span>Validasi Penebusan RDKK</span>
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Pemeriksaan otomatis kuota musim & berkas</p>
+                </div>
+                <span id="validation-overall-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Belum Lengkap</span>
+              </div>
+
+              <ul id="validation-checklist" class="space-y-2.5 text-xs">
+                <!-- Dynamically rendered -->
+              </ul>
+
+              <div id="validation-blocker-box" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                <p class="font-bold flex items-center gap-1.5">
+                  <i data-lucide="ban" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                  <span>Transaksi Belum Dapat Diproses:</span>
+                </p>
+                <p id="validation-blocker-reason" class="pl-5 text-rose-700"></p>
+              </div>
+
+              <button type="button" id="pos-submit-btn" onclick="submitSaleTransaction()" disabled class="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-slate-300 cursor-not-allowed transition-all flex items-center justify-center gap-2 shadow-sm">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>Simpan Transaksi & Cetak Struk</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: DATA RDKK PER KOMODITAS (3 MUSIM TANAM) ==================== -->
+      <section id="tab-rdkk" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Data e-RDKK per Komoditas (Alokasi 3 Musim Tanam)</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Rincian NIK, Nama Petani, Komoditas, serta alokasi Urea & NPK Phonska (kg) dibagi ke MT-1, MT-2, dan MT-3.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportRdkkCSV()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs rounded-xl shadow-xs transition-all">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Export RDKK (CSV)</span>
+            </button>
+            <button onclick="openAddRdkkModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-agri-600 hover:bg-agri-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Tambah Petani RDKK</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Bar: Komoditas Tabs & Search -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="rdkk-commodity-pills">
+            <!-- Populated via JS -->
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="rdkk-search-input" oninput="renderRdkkTable()" placeholder="Cari NIK (16 digit), Nama Petani, atau Kelompok Tani..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-agri-500 focus:bg-white" />
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span> <span>Urea (kg)</span>
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-500 ml-2"></span> <span>NPK Phonska (kg)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Total Kuota per Komoditas Terpilih -->
+        <div id="rdkk-summary-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Tabel RDKK 3 Musim -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[1050px]">
+              <thead>
+                <tr class="bg-slate-900 text-white text-[11px] font-bold uppercase tracking-wider">
+                  <th rowspan="2" class="py-3 px-4 border-r border-slate-700">NIK & Nama Petani</th>
+                  <th rowspan="2" class="py-3 px-3 border-r border-slate-700">Komoditas & Lahan</th>
+                  <th colspan="2" class="py-2 px-3 text-center border-r border-slate-700 bg-slate-800">Musim Tanam 1 (MT-1)</th>
+                  <th colspan="2" class="py-2 px-3 text-center border-r border-slate-700 bg-slate-800">Musim Tanam 2 (MT-2)</th>
+                  <th colspan="2" class="py-2 px-3 text-center border-r border-slate-700 bg-slate-800">Musim Tanam 3 (MT-3)</th>
+                  <th colspan="2" class="py-2 px-3 text-center border-r border-slate-700 bg-agri-900">Total Sisa / Tahun</th>
+                  <th rowspan="2" class="py-3 px-3 text-center">Aksi</th>
+                </tr>
+                <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
+                  <th class="py-2 px-2.5 text-right text-emerald-800 border-r border-slate-200">Urea (Sisa/Alok)</th>
+                  <th class="py-2 px-2.5 text-right text-blue-800 border-r border-slate-300">Phonska (Sisa/Alok)</th>
+                  <th class="py-2 px-2.5 text-right text-emerald-800 border-r border-slate-200">Urea (Sisa/Alok)</th>
+                  <th class="py-2 px-2.5 text-right text-blue-800 border-r border-slate-300">Phonska (Sisa/Alok)</th>
+                  <th class="py-2 px-2.5 text-right text-emerald-800 border-r border-slate-200">Urea (Sisa/Alok)</th>
+                  <th class="py-2 px-2.5 text-right text-blue-800 border-r border-slate-300">Phonska (Sisa/Alok)</th>
+                  <th class="py-2 px-2.5 text-right text-emerald-900 bg-emerald-50/60 border-r border-slate-200">Urea (kg)</th>
+                  <th class="py-2 px-2.5 text-right text-blue-900 bg-blue-50/60 border-r border-slate-300">Phonska (kg)</th>
+                </tr>
+              </thead>
+              <tbody id="rdkk-table-body" class="divide-y divide-slate-200 text-xs">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: ARSIP BERKAS & FORMULIR KIOS (INDEXEDDB) ==================== -->
+      <section id="tab-vault" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Arsip Berkas & Formulir Penting Kios</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Simpan formulir surat kuasa, laporan F6, dokumen RDKK, dan surat jalan DO secara permanen di browser.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="printProxyLetterTemplate()" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-xs rounded-xl transition-all">
+              <i data-lucide="printer" class="w-4 h-4 text-amber-700"></i>
+              <span>Cetak Template Blanko Surat Kuasa</span>
+            </button>
+            <button onclick="openUploadDocModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-agri-600 hover:bg-agri-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              <span>Upload Berkas / Formulir</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Folder / Kategori Cards -->
+        <div id="vault-folder-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Filter & Daftar File Tersimpan -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="files" class="w-4 h-4 text-agri-600"></i>
+              <h3 class="font-bold text-slate-900 text-sm">Daftar Berkas Tersimpan</h3>
+              <span id="vault-filter-badge" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">Semua Kategori</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="vault-category-filter" onchange="renderVaultFiles()" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-agri-500">
+                <option value="">Semua Kategori Formulir</option>
+                <option value="surat_kuasa">1. Formulir Surat Kuasa Penebusan</option>
+                <option value="laporan_f6">2. Formulir Laporan Bulanan F6</option>
+                <option value="dokumen_rdkk">3. Dokumen e-RDKK Resmi (Poktan/PPL)</option>
+                <option value="bukti_do">4. Bukti DO / BAST Distributor</option>
+                <option value="perizinan_kpl">5. SPJB & Perizinan Kios (KPL)</option>
+                <option value="lainnya">6. Berkas / Formulir Lainnya</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="vault-files-list" class="divide-y divide-slate-100">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: STOK MASUK (DO DISTRIBUTOR) ==================== -->
+      <section id="tab-stock" class="tab-section hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Stok Gudang & Penerimaan Barang Masuk (DO)</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Input penerimaan pupuk Urea dan NPK Phonska dari distributor dalam satuan kilogram (kg).</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Form Input DO Masuk (5 cols) -->
+          <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+              <div class="p-2 bg-agri-50 text-agri-600 rounded-xl">
+                <i data-lucide="truck" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900">Input Penerimaan DO Masuk</h3>
+                <p class="text-xs text-slate-500">Menambah stok fisik gudang kios (kg)</p>
+              </div>
+            </div>
+
+            <form onsubmit="handleAddStockDO(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor DO / Surat Jalan</label>
+                <input type="text" id="do-number" required placeholder="Contoh: DO-PI-2026-0912" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-agri-500 focus:bg-white font-mono" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Terima</label>
+                <input type="date" id="do-date" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-agri-500 focus:bg-white" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Pupuk</label>
+                <select id="do-fertilizer" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-agri-500 focus:bg-white font-semibold">
+                  <option value="urea">Pupuk Urea</option>
+                  <option value="phonska">NPK Phonska</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Berat Masuk (kg)</label>
+                <div class="relative">
+                  <input type="number" id="do-kg-qty" min="1" step="1" value="1000" required class="w-full pl-3.5 pr-12 py-2.5 text-base font-extrabold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-agri-500 focus:bg-white" />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">kg</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">Contoh: 20 karung × 50 kg = 1.000 kg</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Distributor / Ekspedisi</label>
+                <input type="text" id="do-supplier" value="CV. Mitra Tani Distributor" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-agri-500 focus:bg-white" />
+              </div>
+
+              <button type="submit" class="w-full py-3 px-4 bg-agri-600 hover:bg-agri-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Simpan Stok Masuk</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Buku Mutasi Stok (7 cols) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100">
+              <h3 class="font-bold text-slate-900">Buku Mutasi Stok Gudang (kg)</h3>
+              <p class="text-xs text-slate-500">Riwayat barang masuk (DO) dan barang keluar (penebusan petani)</p>
+            </div>
+            <div class="overflow-x-auto max-h-[500px] overflow-y-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="py-3 px-4">Tanggal & Ref</th>
+                    <th class="py-3 px-4">Mutasi</th>
+                    <th class="py-3 px-4">Pupuk</th>
+                    <th class="py-3 px-4 text-right">Berat (kg)</th>
+                    <th class="py-3 px-4">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-mutations-body" class="divide-y divide-slate-100 text-xs">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: RIWAYAT TRANSAKSI & LAPORAN F6 ==================== -->
+      <section id="tab-history" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Riwayat Penyaluran & Laporan Bulanan (Format F6)</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Arsip transaksi lengkap dengan catatan penebus langsung maupun perwakilan surat kuasa.</p>
+          </div>
+          <button onclick="exportTransactionsCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl shadow-sm transition-all">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export Laporan F6 (CSV)</span>
+          </button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="sm:col-span-2 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="history-search" oninput="renderHistoryTable()" placeholder="Cari No. Struk, NIK/Nama Pemilik RDKK, atau Nama Perwakilan..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-agri-500 focus:bg-white" />
+          </div>
+          <div>
+            <select id="history-season-filter" onchange="renderHistoryTable()" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-agri-500">
+              <option value="">Semua Musim (MT-1/2/3)</option>
+              <option value="mt1">Musim Tanam 1 (MT-1)</option>
+              <option value="mt2">Musim Tanam 2 (MT-2)</option>
+              <option value="mt3">Musim Tanam 3 (MT-3)</option>
+            </select>
+          </div>
+          <div>
+            <select id="history-mode-filter" onchange="renderHistoryTable()" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-agri-500">
+              <option value="">Semua Jenis Penebus</option>
+              <option value="direct">Penebus Langsung</option>
+              <option value="proxy">Diwakilkan (Orang Luar RDKK)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[900px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">No. Struk & Musim</th>
+                  <th class="py-3.5 px-4">Pemilik RDKK & Komoditas</th>
+                  <th class="py-3.5 px-4">Status Penebus</th>
+                  <th class="py-3.5 px-4 text-right">Urea (kg)</th>
+                  <th class="py-3.5 px-4 text-right">Phonska (kg)</th>
+                  <th class="py-3.5 px-4 text-right">Total Bayar</th>
+                  <th class="py-3.5 px-4 text-center">Struk</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body" class="divide-y divide-slate-100 text-xs">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL 1: STRUK PENEBUSAN RESMI ==================== -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <span class="font-bold text-sm flex items-center gap-2">
+          <i data-lucide="receipt" class="w-4 h-4 text-agri-400"></i>
+          <span>Struk Bukti Penebusan Pupuk</span>
+        </span>
+        <button onclick="closeModal('receipt-modal')" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="receipt-modal-body" class="p-6 overflow-y-auto space-y-4 text-xs text-slate-800">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex gap-2">
+        <button onclick="printCurrentReceipt()" class="flex-1 py-2.5 px-4 bg-agri-600 hover:bg-agri-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Cetak Struk</span>
+        </button>
+        <button onclick="closeModal('receipt-modal')" class="py-2.5 px-4 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl transition-colors">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: TAMBAH / EDIT PETANI e-RDKK (3 MUSIM) ==================== -->
+  <div id="rdkk-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="rdkk-modal-title" class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="user-plus" class="w-4 h-4 text-agri-400"></i>
+          <span>Data Petani & Alokasi RDKK 3 Musim (kg)</span>
+        </h3>
+        <button onclick="closeModal('rdkk-modal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveRdkkFarmer(event)" class="p-6 overflow-y-auto space-y-4 text-xs">
+        <input type="hidden" id="rf-edit-mode" value="add" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">NIK KTP (Wajib 16 Digit) *</label>
+            <input type="text" id="rf-nik" maxlength="16" pattern="\d{16}" required placeholder="320901xxxxxxxxxx" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl font-mono focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Nama Lengkap Petani *</label>
+            <input type="text" id="rf-name" required placeholder="Nama sesuai KTP / e-RDKK" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Komoditas *</label>
+            <select id="rf-commodity" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-agri-500 focus:outline-none font-semibold">
+              <option value="Padi">Padi</option>
+              <option value="Jagung">Jagung</option>
+              <option value="Kedelai">Kedelai</option>
+              <option value="Cabai">Cabai</option>
+              <option value="Bawang Merah">Bawang Merah</option>
+              <option value="Bawang Putih">Bawang Putih</option>
+              <option value="Tebu Rakyat">Tebu Rakyat</option>
+              <option value="Kakao">Kakao</option>
+              <option value="Kopi">Kopi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Kelompok Tani (Poktan) *</label>
+            <input type="text" id="rf-poktan" required placeholder="Poktan Tani Subur" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Luas Lahan (Ha) *</label>
+            <input type="number" id="rf-land" min="0.1" max="2.0" step="0.05" value="1.0" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Alokasi 3 Musim Tanam -->
+        <div class="space-y-3 pt-2">
+          <p class="font-bold text-slate-800 text-sm">Alokasi Pupuk Bersubsidi per Musim Tanam (dalam Kilogram / kg):</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- MT-1 -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <span class="inline-block px-2 py-0.5 rounded bg-agri-600 text-white font-bold text-[11px]">Musim Tanam 1 (MT-1)</span>
+              <div>
+                <label class="block text-[11px] text-emerald-800 font-semibold mb-1">Alokasi Urea (kg)</label>
+                <input type="number" id="rf-mt1-urea" min="0" step="1" value="150" required class="w-full px-3 py-1.5 font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-blue-800 font-semibold mb-1">Alokasi Phonska (kg)</label>
+                <input type="number" id="rf-mt1-phonska" min="0" step="1" value="100" required class="w-full px-3 py-1.5 font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <!-- MT-2 -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <span class="inline-block px-2 py-0.5 rounded bg-agri-600 text-white font-bold text-[11px]">Musim Tanam 2 (MT-2)</span>
+              <div>
+                <label class="block text-[11px] text-emerald-800 font-semibold mb-1">Alokasi Urea (kg)</label>
+                <input type="number" id="rf-mt2-urea" min="0" step="1" value="150" required class="w-full px-3 py-1.5 font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-blue-800 font-semibold mb-1">Alokasi Phonska (kg)</label>
+                <input type="number" id="rf-mt2-phonska" min="0" step="1" value="100" required class="w-full px-3 py-1.5 font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+
+            <!-- MT-3 -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <span class="inline-block px-2 py-0.5 rounded bg-agri-600 text-white font-bold text-[11px]">Musim Tanam 3 (MT-3)</span>
+              <div>
+                <label class="block text-[11px] text-emerald-800 font-semibold mb-1">Alokasi Urea (kg)</label>
+                <input type="number" id="rf-mt3-urea" min="0" step="1" value="50" required class="w-full px-3 py-1.5 font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-blue-800 font-semibold mb-1">Alokasi Phonska (kg)</label>
+                <input type="number" id="rf-mt3-phonska" min="0" step="1" value="50" required class="w-full px-3 py-1.5 font-bold bg-white border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('rdkk-modal')" class="px-4 py-2.5 font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+          <button type="submit" class="px-5 py-2.5 font-bold text-white bg-agri-600 hover:bg-agri-700 rounded-xl shadow-sm">Simpan Data RDKK</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: UPLOAD BERKAS / FORMULIR (INDEXEDDB) ==================== -->
+  <div id="upload-doc-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="upload-cloud" class="w-4 h-4 text-agri-400"></i>
+          <span>Upload Berkas / Formulir ke Arsip Kios</span>
+        </h3>
+        <button onclick="closeModal('upload-doc-modal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleUploadDocument(event)" class="p-6 space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Kategori / Folder Formulir *</label>
+          <select id="up-category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-semibold focus:ring-2 focus:ring-agri-500 focus:outline-none">
+            <option value="surat_kuasa">1. Formulir Surat Kuasa Penebusan</option>
+            <option value="laporan_f6">2. Formulir Laporan Bulanan F6</option>
+            <option value="dokumen_rdkk">3. Dokumen e-RDKK Resmi (Poktan / PPL)</option>
+            <option value="bukti_do">4. Bukti DO / BAST Distributor</option>
+            <option value="perizinan_kpl">5. SPJB & Perizinan Kios (KPL)</option>
+            <option value="lainnya">6. Berkas / Formulir Lainnya</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Judul / Nama Berkas *</label>
+          <input type="text" id="up-title" required placeholder="Contoh: Blanko Surat Kuasa Penebusan Poktan Subur" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Pilih File dari Perangkat (PDF, JPG, PNG, Word, Excel) *</label>
+          <input type="file" id="up-file" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx" required class="w-full px-3 py-2 bg-slate-50 border border-dashed border-slate-300 rounded-xl file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-agri-600 file:text-white hover:file:bg-agri-700 cursor-pointer" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Catatan / Keterangan Tambahan</label>
+          <textarea id="up-note" rows="2" placeholder="Catatan singkat isi dokumen agar mudah dicari..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-agri-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('upload-doc-modal')" class="px-4 py-2.5 font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+          <button type="submit" class="px-5 py-2.5 font-bold text-white bg-agri-600 hover:bg-agri-700 rounded-xl shadow-sm">Simpan ke Arsip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: PREVIEW BERKAS (GAMBAR & PDF) ==================== -->
+  <div id="preview-doc-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden flex flex-col h-[88vh]">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <div class="min-w-0">
+          <h3 id="prev-doc-title" class="font-bold text-sm truncate">Pratinjau Dokumen</h3>
+          <p id="prev-doc-meta" class="text-[11px] text-slate-400 truncate">-</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="prev-doc-download-btn" class="px-3 py-1.5 bg-agri-600 hover:bg-agri-700 text-white text-xs font-bold rounded-lg flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh
+          </button>
+          <button onclick="closePreviewModal()" class="text-slate-400 hover:text-white p-1">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="prev-doc-content" class="flex-1 bg-slate-100 flex items-center justify-center overflow-auto p-4">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: ATUR HARGA PUPUK KIOS ==================== -->
+  <div id="price-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="tag" class="w-4 h-4 text-agri-400"></i>
+          <span>Pengaturan Harga Pupuk Kios (Per Kg)</span>
+        </h3>
+        <button onclick="closeModal('price-modal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleSavePrices(event)" class="p-6 space-y-4 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">
+          Catatan: Harga default kios adalah <strong>Rp 1.800/kg</strong> untuk Urea (Rp 90.000/50kg) dan <strong>Rp 1.840/kg</strong> untuk NPK Phonska (Rp 92.000/50kg).
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Harga Urea per Kilogram (Rp/kg)</label>
+          <input type="number" id="cfg-price-urea" min="100" step="10" required oninput="updatePriceModalPreview()" class="w-full px-3.5 py-2.5 text-sm font-extrabold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+          <p id="cfg-prev-urea" class="text-[11px] text-emerald-700 font-semibold mt-1">Setara Rp 90.000 per 50 kg</p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Harga NPK Phonska per Kilogram (Rp/kg)</label>
+          <input type="number" id="cfg-price-phonska" min="100" step="10" required oninput="updatePriceModalPreview()" class="w-full px-3.5 py-2.5 text-sm font-extrabold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+          <p id="cfg-prev-phonska" class="text-[11px] text-blue-700 font-semibold mt-1">Setara Rp 92.000 per 50 kg</p>
+        </div>
+
+        <div class="flex justify-between items-center pt-2">
+          <button type="button" onclick="resetDefaultPrices()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline">Kembalikan Default (1.800 & 1.840)</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('price-modal')" class="px-4 py-2 font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+            <button type="submit" class="px-4 py-2 font-bold text-white bg-agri-600 hover:bg-agri-700 rounded-xl">Simpan Harga</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: KONFIRMASI RESET SIMULASI ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+        <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+      </div>
+      <div class="text-center space-y-1">
+        <h3 class="font-bold text-slate-900 text-base">Reset Data Simulasi?</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">Data transaksi, stok, dan RDKK akan dikembalikan ke data awal. (Berkas yang Anda unggah di Arsip IndexedDB tetap aman).</p>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeModal('reset-modal')" class="flex-1 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+        <button onclick="confirmResetSimulasi()" class="flex-1 py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Ya, Reset Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. KONSTANTA & KONFIGURASI DEFAULT KIOS
+    // =========================================================================
+    const STORAGE_KEY = 'erp_kpl_pupuk_subsidi_v2';
+    const IDB_NAME = 'ERP_KPL_ArsipDokumen_DB';
+    const IDB_STORE = 'documents';
+
+    const SEASONS = {
+      mt1: { id: 'mt1', label: 'MT-1', fullName: 'Musim Tanam 1 (MT-1)' },
+      mt2: { id: 'mt2', label: 'MT-2', fullName: 'Musim Tanam 2 (MT-2)' },
+      mt3: { id: 'mt3', label: 'MT-3', fullName: 'Musim Tanam 3 (MT-3)' }
+    };
+
+    const VAULT_CATEGORIES = [
+      { id: 'surat_kuasa', name: 'Formulir Surat Kuasa Penebusan', desc: 'Untuk penebusan diwakilkan orang luar RDKK', icon: 'file-signature', color: 'amber' },
+      { id: 'laporan_f6', name: 'Formulir Laporan Bulanan F6', desc: 'Rekap bulanan penyaluran ke distributor', icon: 'file-spreadsheet', color: 'emerald' },
+      { id: 'dokumen_rdkk', name: 'Dokumen e-RDKK Resmi (Poktan/PPL)', desc: 'Salinan RDKK 3 musim yang disahkan PPL', icon: 'users', color: 'blue' },
+      { id: 'bukti_do', name: 'Bukti DO / BAST Distributor', desc: 'Surat jalan penebusan & serah terima barang', icon: 'truck', color: 'purple' },
+      { id: 'perizinan_kpl', name: 'SPJB & Perizinan Kios (KPL)', desc: 'Surat perjanjian jual beli & legalitas kios', icon: 'shield-check', color: 'slate' },
+      { id: 'lainnya', name: 'Berkas / Formulir Lainnya', desc: 'Arsip administrasi pendukung kios lainnya', icon: 'folder', color: 'rose' }
+    ];
+
+    // =========================================================================
+    // 2. SEED DATA REALISTIS (RDKK PER KOMODITAS & 3 MUSIM TANAM)
+    // =========================================================================
+    function getInitialSeedData() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      return {
+        prices: {
+          urea: 1800,    // Rp 90.000 / 50 kg
+          phonska: 1840  // Rp 92.000 / 50 kg
+        },
+        stock: {
+          urea: 1450,    // kg
+          phonska: 1200  // kg
+        },
+        farmers: [
+          {
+            nik: '3209011504780001',
+            name: 'Slamet Riyadi',
+            poktan: 'Poktan Tani Subur',
+            commodity: 'Padi',
+            landArea: 1.5,
+            seasons: {
+              mt1: { ureaAlloc: 200, ureaUsed: 50, phonskaAlloc: 150, phonskaUsed: 50 },
+              mt2: { ureaAlloc: 150, ureaUsed: 0,  phonskaAlloc: 150, phonskaUsed: 0 },
+              mt3: { ureaAlloc: 100, ureaUsed: 0,  phonskaAlloc: 50,  phonskaUsed: 0 }
+            }
+          },
+          {
+            nik: '3209015403850002',
+            name: 'Siti Aminah',
+            poktan: 'Poktan Karya Tani',
+            commodity: 'Padi',
+            landArea: 1.2,
+            seasons: {
+              mt1: { ureaAlloc: 150, ureaUsed: 0, phonskaAlloc: 125, phonskaUsed: 0 },
+              mt2: { ureaAlloc: 150, ureaUsed: 0, phonskaAlloc: 125, phonskaUsed: 0 },
+              mt3: { ureaAlloc: 50,  ureaUsed: 0, phonskaAlloc: 50,  phonskaUsed: 0 }
+            }
+          },
+          {
+            nik: '3209012208820004',
+            name: 'Wartono bin Kasim',
+            poktan: 'Poktan Sri Makmur',
+            commodity: 'Bawang Merah',
+            landArea: 1.0,
+            seasons: {
+              mt1: { ureaAlloc: 120, ureaUsed: 0, phonskaAlloc: 180, phonskaUsed: 0 },
+              mt2: { ureaAlloc: 120, ureaUsed: 0, phonskaAlloc: 180, phonskaUsed: 0 },
+              mt3: { ureaAlloc: 60,  ureaUsed: 0, phonskaAlloc: 90,  phonskaUsed: 0 }
+            }
+          },
+          {
+            nik: '3209010911740007',
+            name: 'H. Dedi Kurniawan',
+            poktan: 'Poktan Harapan Jaya',
+            commodity: 'Cabai',
+            landArea: 0.8,
+            seasons: {
+              mt1: { ureaAlloc: 100, ureaUsed: 0, phonskaAlloc: 150, phonskaUsed: 0 },
+              mt2: { ureaAlloc: 100, ureaUsed: 0, phonskaAlloc: 150, phonskaUsed: 0 },
+              mt3: { ureaAlloc: 50,  ureaUsed: 0, phonskaAlloc: 100, phonskaUsed: 0 }
+            }
+          },
+          {
+            nik: '3209011809790005',
+            name: 'Kasturi Jaya',
+            poktan: 'Poktan Mekar Sari',
+            commodity: 'Jagung',
+            landArea: 1.4,
+            seasons: {
+              mt1: { ureaAlloc: 180, ureaUsed: 0, phonskaAlloc: 140, phonskaUsed: 0 },
+              mt2: { ureaAlloc: 180, ureaUsed: 0, phonskaAlloc: 140, phonskaUsed: 0 },
+              mt3: { ureaAlloc: 90,  ureaUsed: 0, phonskaAlloc: 70,  phonskaUsed: 0 }
+            }
+          },
+          {
+            nik: '3209012702880003',
+            name: 'Nurlaila Sari',
+            poktan: 'Poktan Tani Subur',
+            commodity: 'Kedelai',
+            landArea: 0.9,
+            seasons: {
+              mt1: { ureaAlloc: 75, ureaUsed: 0, phonskaAlloc: 100, phonskaUsed: 0 },
+              mt2: { ureaAlloc: 75, ureaUsed: 0, phonskaAlloc: 100, phonskaUsed: 0 },
+              mt3: { ureaAlloc: 50, ureaUsed: 0, phonskaAlloc: 50,  phonskaUsed: 0 }
+            }
+          }
+        ],
+        mutations: [
+          {
+            id: 'MUT-101',
+            date: todayStr,
+            ref: 'DO-PI-2026-0412',
+            type: 'MASUK',
+            fertilizer: 'urea',
+            kg: 1500,
+            note: 'Penerimaan DO Distributor CV. Mitra Tani'
+          },
+          {
+            id: 'MUT-102',
+            date: todayStr,
+            ref: 'DO-PI-2026-0413',
+            type: 'MASUK',
+            fertilizer: 'phonska',
+            kg: 1250,
+            note: 'Penerimaan DO Distributor CV. Mitra Tani'
+          },
+          {
+            id: 'MUT-103',
+            date: todayStr,
+            ref: 'TRX-2026001',
+            type: 'KELUAR',
+            fertilizer: 'urea',
+            kg: 50,
+            note: 'Penebusan MT-1 a.n. Slamet Riyadi'
+          },
+          {
+            id: 'MUT-104',
+            date: todayStr,
+            ref: 'TRX-2026001',
+            type: 'KELUAR',
+            fertilizer: 'phonska',
+            kg: 50,
+            note: 'Penebusan MT-1 a.n. Slamet Riyadi'
+          }
+        ],
+        transactions: [
+          {
+            id: 'TRX-2026001',
+            timestamp: `${todayStr} 08:30:00`,
+            date: todayStr,
+            season: 'mt1',
+            farmerNik: '3209011504780001',
+            farmerName: 'Slamet Riyadi',
+            poktan: 'Poktan Tani Subur',
+            commodity: 'Padi',
+            redeemerMode: 'direct',
+            proxyInfo: null,
+            ureaKg: 50,
+            ureaPricePerKg: 1800,
+            phonskaKg: 50,
+            phonskaPricePerKg: 1840,
+            totalPrice: 182000,
+            paymentMethod: 'Tunai (KTP / Kuasa)',
+            signatureDataUrl: generateDummySignatureDataUrl('Slamet Riyadi')
+          }
+        ]
+      };
+    }
+
+    function generateDummySignatureDataUrl(label) {
+      const c = document.createElement('canvas');
+      c.width = 220;
+      c.height = 90;
+      const ctx = c.getContext('2d');
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(25, 55);
+      ctx.bezierCurveTo(45, 20, 65, 70, 95, 42);
+      ctx.bezierCurveTo(120, 22, 145, 65, 185, 38);
+      ctx.stroke();
+      ctx.font = 'italic 11px Inter, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText(label, 30, 78);
+      return c.toDataURL('image/png');
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    let appState = loadAppState();
+    let posState = {
+      season: 'mt1',
+      selectedFarmerNik: null,
+      redeemerMode: 'direct', // 'direct' | 'proxy'
+      hasSignature: false
+    };
+    let rdkkCommodityFilter = 'ALL';
+    let currentReceiptTxId = null;
+    let currentPreviewUrl = null;
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Gagal membaca localStorage:', e);
+      }
+      const seed = getInitialSeedData();
+      saveAppState(seed);
+      return seed;
+    }
+
+    function saveAppState(state = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Gagal menyimpan localStorage:', e);
+      }
+    }
+
+    // =========================================================================
+    // 4. INDEXEDDB UNTUK PENYIMPANAN FILE BERKAS FORMULIR PERMANEN
+    // =========================================================================
+    function openDocumentsDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(IDB_NAME, 1);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function getAllVaultDocuments() {
+      const db = await openDocumentsDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveVaultDocument(docObj) {
+      const db = await openDocumentsDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        const req = store.put(docObj);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteVaultDocument(id) {
+      const db = await openDocumentsDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // =========================================================================
+    // 5. FORMATTING & UI HELPERS
+    // =========================================================================
+    function formatRupiah(num) {
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function formatKg(num) {
+      return Number(num).toLocaleString('id-ID') + ' kg';
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function showToast(title, message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        warning: 'bg-amber-900 text-white border-amber-700'
+      };
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-octagon' : 'alert-triangle';
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto p-4 rounded-2xl border shadow-xl flex items-start gap-3 transition-all duration-300 ${colors[type] || colors.success}`;
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="w-5 h-5 shrink-0 mt-0.5"></i>
+        <div class="text-xs flex-1">
+          <p class="font-bold text-sm">${title}</p>
+          <p class="opacity-90 mt-0.5">${message}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function syncPriceLabelsEverywhere() {
+      const pUrea = appState.prices.urea;
+      const pPhonska = appState.prices.phonska;
+
+      document.getElementById('sidebar-price-urea').textContent = `${formatRupiah(pUrea)}/kg`;
+      document.getElementById('sidebar-price-phonska').textContent = `${formatRupiah(pPhonska)}/kg`;
+      document.getElementById('dash-urea-price-badge').textContent = `${formatRupiah(pUrea)}/kg`;
+      document.getElementById('dash-phonska-price-badge').textContent = `${formatRupiah(pPhonska)}/kg`;
+      document.getElementById('pos-card-urea-price').textContent = `${formatRupiah(pUrea)}/kg`;
+      document.getElementById('pos-card-phonska-price').textContent = `${formatRupiah(pPhonska)}/kg`;
+      document.getElementById('pos-label-price-urea').textContent = `${formatRupiah(pUrea)} / kg`;
+      document.getElementById('pos-label-price-phonska').textContent = `${formatRupiah(pPhonska)} / kg`;
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION & TABS
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tabId;
+        if (isActive) {
+          btn.classList.add('bg-agri-600', 'text-white', 'shadow-md', 'shadow-agri-950/30');
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-agri-600', 'text-white', 'shadow-md', 'shadow-agri-950/30');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+        }
+      });
+
+      closeMobileSidebar();
+      syncPriceLabelsEverywhere();
+
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'pos') {
+        resizeSignatureCanvas();
+        renderPosQuickFarmers();
+        evaluatePosValidation();
+      }
+      if (tabId === 'rdkk') renderRdkkModule();
+      if (tabId === 'vault') renderVaultModule();
+      if (tabId === 'stock') renderStockModule();
+      if (tabId === 'history') renderHistoryTable();
+    }
+
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+    });
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+    backdrop.addEventListener('click', closeMobileSidebar);
+    function closeMobileSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 7. DASHBOARD RENDERING
+    // =========================================================================
+    function renderDashboard() {
+      const ureaKg = appState.stock.urea || 0;
+      const phonskaKg = appState.stock.phonska || 0;
+
+      document.getElementById('dash-stock-urea').innerHTML = `${ureaKg.toLocaleString('id-ID')} <span class="text-base font-semibold text-slate-500">kg</span>`;
+      document.getElementById('dash-stock-urea-sak').textContent = `Setara ${(ureaKg / 50).toFixed(1).replace('.0', '')} karung (50 kg)`;
+
+      document.getElementById('dash-stock-phonska').innerHTML = `${phonskaKg.toLocaleString('id-ID')} <span class="text-base font-semibold text-slate-500">kg</span>`;
+      document.getElementById('dash-stock-phonska-sak').textContent = `Setara ${(phonskaKg / 50).toFixed(1).replace('.0', '')} karung (50 kg)`;
+
+      // Low stock alert (< 250 kg)
+      const lowList = [];
+      if (ureaKg < 250) lowList.push(`Urea (sisa ${ureaKg} kg)`);
+      if (phonskaKg < 250) lowList.push(`NPK Phonska (sisa ${phonskaKg} kg)`);
+
+      const alertBanner = document.getElementById('dashboard-alert-banner');
+      if (lowList.length > 0) {
+        alertBanner.classList.remove('hidden');
+        document.getElementById('dashboard-alert-text').textContent =
+          `Stok gudang untuk ${lowList.join(' dan ')} di bawah 250 kg. Segera lakukan penebusan DO ke distributor.`;
+      } else {
+        alertBanner.classList.add('hidden');
+      }
+
+      const totalRp = appState.transactions.reduce((acc, t) => acc + t.totalPrice, 0);
+      const totalKgSold = appState.transactions.reduce((acc, t) => acc + (t.ureaKg || 0) + (t.phonskaKg || 0), 0);
+      const proxyCount = appState.transactions.filter(t => t.redeemerMode === 'proxy').length;
+
+      document.getElementById('dash-total-rp').textContent = formatRupiah(totalRp);
+      document.getElementById('dash-total-kg-sold').textContent = `Total tersalur: ${formatKg(totalKgSold)}`;
+      document.getElementById('dash-total-tx').textContent = `${appState.transactions.length} Transaksi`;
+      document.getElementById('dash-proxy-tx').textContent = `${proxyCount} via Perwakilan / Surat Kuasa`;
+
+      // Realisasi per Musim Tanam (MT-1, MT-2, MT-3)
+      const seasonContainer = document.getElementById('dash-season-progress');
+      seasonContainer.innerHTML = ['mt1', 'mt2', 'mt3'].map(sKey => {
+        let uAlloc = 0, uUsed = 0, pAlloc = 0, pUsed = 0;
+        appState.farmers.forEach(f => {
+          const s = f.seasons[sKey];
+          uAlloc += s.ureaAlloc || 0;
+          uUsed += s.ureaUsed || 0;
+          pAlloc += s.phonskaAlloc || 0;
+          pUsed += s.phonskaUsed || 0;
+        });
+        const uPct = uAlloc > 0 ? Math.min(100, Math.round((uUsed / uAlloc) * 100)) : 0;
+        const pPct = pAlloc > 0 ? Math.min(100, Math.round((pUsed / pAlloc) * 100)) : 0;
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-sm text-slate-900">${SEASONS[sKey].label}</span>
+              <span class="text-[11px] font-semibold text-slate-500">${SEASONS[sKey].fullName.split('(')[0]}</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="font-semibold text-emerald-800">Urea</span>
+                <span class="text-slate-600">${uUsed}/${uAlloc} kg (${uPct}%)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-600 rounded-full" style="width: ${uPct}%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="font-semibold text-blue-800">Phonska</span>
+                <span class="text-slate-600">${pUsed}/${pAlloc} kg (${pPct}%)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-blue-600 rounded-full" style="width: ${pPct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Transaksi Terakhir
+      const recentBox = document.getElementById('dash-recent-tx');
+      const recentList = [...appState.transactions].reverse().slice(0, 4);
+      if (recentList.length === 0) {
+        recentBox.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada transaksi tercatat.</p>`;
+      } else {
+        recentBox.innerHTML = recentList.map(tx => {
+          const itemsDesc = [];
+          if (tx.ureaKg > 0) itemsDesc.push(`Urea ${tx.ureaKg} kg`);
+          if (tx.phonskaKg > 0) itemsDesc.push(`Phonska ${tx.phonskaKg} kg`);
+          return `
+            <div onclick="openReceiptModal('${tx.id}')" class="p-3 rounded-xl bg-slate-50 hover:bg-agri-50/70 border border-slate-200/80 cursor-pointer transition-colors space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs text-slate-900 truncate">${tx.farmerName}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${tx.redeemerMode === 'proxy' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${tx.redeemerMode === 'proxy' ? 'Diwakilkan' : 'Langsung'}
+                </span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>${SEASONS[tx.season].label} • ${itemsDesc.join(' + ')}</span>
+                <strong class="text-agri-700">${formatRupiah(tx.totalPrice)}</strong>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 8. MODUL INPUT PENJUALAN (POS - SATUAN KG & PERWAKILAN ORANG LUAR RDKK)
+    // =========================================================================
+    const posSearchInput = document.getElementById('pos-farmer-search');
+    const posResultsBox = document.getElementById('pos-farmer-results');
+
+    posSearchInput.addEventListener('input', () => {
+      const q = posSearchInput.value.trim().toLowerCase();
+      if (!q) {
+        posResultsBox.classList.add('hidden');
+        return;
+      }
+      const matches = appState.farmers.filter(f =>
+        f.nik.includes(q) ||
+        f.name.toLowerCase().includes(q) ||
+        f.commodity.toLowerCase().includes(q)
+      );
+      if (matches.length === 0) {
+        posResultsBox.innerHTML = `<div class="p-3.5 text-xs text-rose-600 font-medium">Petani tidak ditemukan dalam daftar e-RDKK kios.</div>`;
+      } else {
+        posResultsBox.innerHTML = matches.map(f => `
+          <button type="button" onclick="selectPosFarmer('${f.nik}')" class="w-full text-left px-4 py-3 hover:bg-agri-50 flex items-center justify-between transition-colors">
+            <div>
+              <p class="text-xs font-bold text-slate-900">${f.name} <span class="text-agri-700 font-semibold">(${f.commodity})</span></p>
+              <p class="text-[11px] font-mono text-slate-500">NIK: ${f.nik} • ${f.poktan}</p>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-500">${f.landArea} Ha</span>
+          </button>
+        `).join('');
+      }
+      posResultsBox.classList.remove('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!posSearchInput.contains(e.target) && !posResultsBox.contains(e.target)) {
+        posResultsBox.classList.add('hidden');
+      }
+    });
+
+    function renderPosQuickFarmers() {
+      const container = document.getElementById('pos-quick-farmers');
+      container.innerHTML = appState.farmers.map(f => {
+        const active = posState.selectedFarmerNik === f.nik;
+        return `
+          <button type="button" onclick="selectPosFarmer('${f.nik}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-all ${
+            active ? 'bg-agri-600 text-white border-agri-600 shadow-xs' : 'bg-slate-50 hover:bg-agri-50 text-slate-700 border-slate-200'
+          }">
+            ${f.name.split(' ')[0]} (${f.commodity})
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setPosSeason(seasonId) {
+      posState.season = seasonId;
+      ['mt1', 'mt2', 'mt3'].forEach(s => {
+        const btn = document.getElementById(`pos-season-${s}`);
+        if (s === seasonId) {
+          btn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-agri-600 text-white shadow-xs transition-all';
+        } else {
+          btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+        }
+      });
+      if (posState.selectedFarmerNik) {
+        selectPosFarmer(posState.selectedFarmerNik);
+      } else {
+        evaluatePosValidation();
+      }
+    }
+
+    function selectPosFarmer(nik) {
+      const farmer = appState.farmers.find(f => f.nik === nik);
+      if (!farmer) return;
+
+      posState.selectedFarmerNik = nik;
+      posSearchInput.value = `${farmer.nik} - ${farmer.name}`;
+      posResultsBox.classList.add('hidden');
+
+      const sData = farmer.seasons[posState.season];
+      const remUrea = Math.max(0, (sData.ureaAlloc || 0) - (sData.ureaUsed || 0));
+      const remPhonska = Math.max(0, (sData.phonskaAlloc || 0) - (sData.phonskaUsed || 0));
+
+      document.getElementById('pos-selected-farmer-card').classList.remove('hidden');
+      document.getElementById('pos-f-name').textContent = farmer.name;
+      document.getElementById('pos-f-commodity-badge').textContent = farmer.commodity;
+      document.getElementById('pos-f-nik').textContent = farmer.nik;
+      document.getElementById('pos-f-poktan').textContent = farmer.poktan;
+      document.getElementById('pos-f-land').textContent = `${farmer.landArea} Ha`;
+      document.getElementById('pos-active-season-label').textContent = SEASONS[posState.season].fullName;
+
+      document.getElementById('pos-f-rem-urea').textContent = formatKg(remUrea);
+      document.getElementById('pos-f-alloc-urea').textContent = `Alokasi: ${formatKg(sData.ureaAlloc)}`;
+      document.getElementById('pos-f-rem-phonska').textContent = formatKg(remPhonska);
+      document.getElementById('pos-f-alloc-phonska').textContent = `Alokasi: ${formatKg(sData.phonskaAlloc)}`;
+
+      renderPosQuickFarmers();
+      evaluatePosValidation();
+    }
+
+    function setRedeemerMode(mode) {
+      posState.redeemerMode = mode;
+      const btnDirect = document.getElementById('redeemer-btn-direct');
+      const btnProxy = document.getElementById('redeemer-btn-proxy');
+      const proxyPanel = document.getElementById('proxy-details-panel');
+      const directKtpWrap = document.getElementById('direct-ktp-wrapper');
+      const sigLabel = document.getElementById('sig-owner-label');
+
+      if (mode === 'direct') {
+        btnDirect.className = 'p-3.5 rounded-xl border-2 border-agri-600 bg-agri-50/70 text-left transition-all';
+        btnProxy.className = 'p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-300 text-left transition-all';
+        proxyPanel.classList.add('hidden');
+        directKtpWrap.classList.remove('hidden');
+        sigLabel.textContent = 'Tanda Tangan Digital Petani Pemilik RDKK';
+      } else {
+        btnProxy.className = 'p-3.5 rounded-xl border-2 border-amber-500 bg-amber-50/80 text-left transition-all';
+        btnDirect.className = 'p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-agri-300 text-left transition-all';
+        proxyPanel.classList.remove('hidden');
+        directKtpWrap.classList.add('hidden');
+        sigLabel.textContent = 'Tanda Tangan Digital Perwakilan / Pengambil Pupuk';
+      }
+      evaluatePosValidation();
+    }
+
+    function quickFillKg(ureaKg, phonskaKg) {
+      document.getElementById('pos-qty-urea').value = ureaKg;
+      document.getElementById('pos-qty-phonska').value = phonskaKg;
+      evaluatePosValidation();
+    }
+
+    function evaluatePosValidation() {
+      const ureaKg = Math.max(0, parseFloat(document.getElementById('pos-qty-urea').value) || 0);
+      const phonskaKg = Math.max(0, parseFloat(document.getElementById('pos-qty-phonska').value) || 0);
+      const totalKg = ureaKg + phonskaKg;
+
+      const subUrea = ureaKg * appState.prices.urea;
+      const subPhonska = phonskaKg * appState.prices.phonska;
+      const grandTotal = subUrea + subPhonska;
+
+      document.getElementById('pos-sub-urea').textContent = formatRupiah(subUrea);
+      document.getElementById('pos-sub-phonska').textContent = formatRupiah(subPhonska);
+      document.getElementById('pos-total-kg-badge').textContent = `Total Berat: ${formatKg(totalKg)}`;
+      document.getElementById('pos-grand-total').textContent = formatRupiah(grandTotal);
+
+      const farmer = appState.farmers.find(f => f.nik === posState.selectedFarmerNik);
+      const sData = farmer ? farmer.seasons[posState.season] : null;
+      const remUrea = sData ? Math.max(0, (sData.ureaAlloc || 0) - (sData.ureaUsed || 0)) : 0;
+      const remPhonska = sData ? Math.max(0, (sData.phonskaAlloc || 0) - (sData.phonskaUsed || 0)) : 0;
+
+      const stockUrea = appState.stock.urea || 0;
+      const stockPhonska = appState.stock.phonska || 0;
+
+      // Validasi dokumen sesuai mode penebus
+      let docValid = false;
+      let docDetail = '';
+      let docBlocker = '';
+
+      if (posState.redeemerMode === 'direct') {
+        const ktpChecked = document.getElementById('pos-ktp-verified').checked;
+        docValid = ktpChecked;
+        docDetail = ktpChecked ? 'KTP Asli Pemilik RDKK terverifikasi' : 'Centang pemeriksaan KTP Pemilik RDKK';
+        docBlocker = 'Harap centang verifikasi KTP asli petani pemilik RDKK.';
+      } else {
+        const pNik = document.getElementById('proxy-nik').value.trim();
+        const pName = document.getElementById('proxy-name').value.trim();
+        const pLetter = document.getElementById('proxy-letter-no').value.trim();
+        const c1 = document.getElementById('proxy-chk-owner-ktp').checked;
+        const c2 = document.getElementById('proxy-chk-rep-ktp').checked;
+        const c3 = document.getElementById('proxy-chk-letter').checked;
+
+        const nikOk = /^\d{16}$/.test(pNik);
+        docValid = nikOk && pName.length >= 2 && pLetter.length >= 2 && c1 && c2 && c3;
+        docDetail = docValid
+          ? `Diwakilkan a.n. ${pName} (NIK ${pNik}) & berkas lengkap`
+          : 'Lengkapi NIK 16 digit perwakilan, nama, no. surat kuasa & 3 checklist';
+        docBlocker = 'Data perwakilan (NIK 16 digit, nama, no. surat kuasa) dan 3 checklist dokumen wajib dilengkapi.';
+      }
+
+      const rules = [
+        {
+          label: 'Pemilik Kuota e-RDKK Dipilih',
+          passed: Boolean(farmer),
+          detail: farmer ? `${farmer.name} (${farmer.commodity}) • ${SEASONS[posState.season].label}` : 'Pilih petani pemilik RDKK',
+          blocker: 'Pilih petani pemilik kuota e-RDKK terlebih dahulu.'
+        },
+        {
+          label: 'Volume Penebusan Minimal > 0 kg',
+          passed: totalKg > 0,
+          detail: totalKg > 0 ? `Urea ${ureaKg} kg + Phonska ${phonskaKg} kg` : 'Masukkan berat Urea atau Phonska (kg)',
+          blocker: 'Masukkan jumlah penebusan Urea atau NPK Phonska minimal 1 kg.'
+        },
+        {
+          label: `Sisa Kuota ${SEASONS[posState.season].label} Mencukupi`,
+          passed: Boolean(farmer && ureaKg <= remUrea && phonskaKg <= remPhonska),
+          detail: farmer
+            ? `Urea: ${ureaKg}/${remUrea} kg • Phonska: ${phonskaKg}/${remPhonska} kg`
+            : 'Menunggu data petani',
+          blocker: `Jumlah tebus melebihi sisa kuota ${SEASONS[posState.season].label} (Sisa Urea: ${remUrea} kg, Phonska: ${remPhonska} kg).`
+        },
+        {
+          label: 'Stok Fisik Gudang Kios Tersedia',
+          passed: ureaKg <= stockUrea && phonskaKg <= stockPhonska,
+          detail: `Gudang Urea: ${stockUrea} kg • Phonska: ${stockPhonska} kg`,
+          blocker: `Stok fisik gudang tidak mencukupi (Stok Urea: ${stockUrea} kg, Phonska: ${stockPhonska} kg).`
+        },
+        {
+          label: posState.redeemerMode === 'direct' ? 'Verifikasi KTP Pemilik RDKK' : 'Berkas Kuasa & Identitas Perwakilan',
+          passed: docValid,
+          detail: docDetail,
+          blocker: docBlocker
+        },
+        {
+          label: 'Tanda Tangan Digital Penerima',
+          passed: posState.hasSignature,
+          detail: posState.hasSignature ? 'Tanda tangan digital sudah terisi' : 'Goreskan tanda tangan pada kotak canvas',
+          blocker: 'Tanda tangan digital penerima wajib diisi sebelum menyimpan transaksi.'
+        }
+      ];
+
+      const checklistEl = document.getElementById('validation-checklist');
+      checklistEl.innerHTML = rules.map(r => `
+        <li class="p-2.5 rounded-xl border ${r.passed ? 'bg-emerald-50/50 border-emerald-200/80' : 'bg-slate-50 border-slate-200'} flex items-start gap-2.5">
+          <div class="mt-0.5 shrink-0 ${r.passed ? 'text-emerald-600' : 'text-rose-500'}">
+            <i data-lucide="${r.passed ? 'check-circle-2' : 'x-circle'}" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-bold ${r.passed ? 'text-slate-800' : 'text-slate-700'}">${r.label}</p>
+            <p class="text-[11px] ${r.passed ? 'text-emerald-700' : 'text-slate-500'} mt-0.5">${r.detail}</p>
+          </div>
+        </li>
+      `).join('');
+
+      const allPassed = rules.every(r => r.passed);
+      const firstFailed = rules.find(r => !r.passed);
+
+      const badge = document.getElementById('validation-overall-badge');
+      const blockerBox = document.getElementById('validation-blocker-box');
+      const submitBtn = document.getElementById('pos-submit-btn');
+
+      if (allPassed) {
+        badge.textContent = '✔ Siap Diproses';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        blockerBox.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-agri-600 hover:bg-agri-700 cursor-pointer transition-all flex items-center justify-center gap-2 shadow-md shadow-agri-600/20';
+      } else {
+        badge.textContent = 'Belum Lengkap';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+        if (farmer && firstFailed) {
+          blockerBox.classList.remove('hidden');
+          document.getElementById('validation-blocker-reason').textContent = firstFailed.blocker;
+        } else {
+          blockerBox.classList.add('hidden');
+        }
+        submitBtn.disabled = true;
+        submitBtn.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-slate-300 cursor-not-allowed transition-all flex items-center justify-center gap-2';
+      }
+
+      lucide.createIcons();
+      return allPassed;
+    }
+
+    function submitSaleTransaction() {
+      if (!evaluatePosValidation()) return;
+
+      const farmer = appState.farmers.find(f => f.nik === posState.selectedFarmerNik);
+      const seasonId = posState.season;
+      const ureaKg = Math.max(0, parseFloat(document.getElementById('pos-qty-urea').value) || 0);
+      const phonskaKg = Math.max(0, parseFloat(document.getElementById('pos-qty-phonska').value) || 0);
+
+      const pUrea = appState.prices.urea;
+      const pPhonska = appState.prices.phonska;
+      const totalPrice = (ureaKg * pUrea) + (phonskaKg * pPhonska);
+
+      const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+      const signatureDataUrl = document.getElementById('signature-pad').toDataURL('image/png');
+
+      let proxyInfo = null;
+      if (posState.redeemerMode === 'proxy') {
+        proxyInfo = {
+          nik: document.getElementById('proxy-nik').value.trim(),
+          name: document.getElementById('proxy-name').value.trim(),
+          relation: document.getElementById('proxy-relation').value,
+          letterNo: document.getElementById('proxy-letter-no').value.trim()
+        };
+      }
+
+      // Potong kuota musim petani & stok gudang
+      farmer.seasons[seasonId].ureaUsed = (farmer.seasons[seasonId].ureaUsed || 0) + ureaKg;
+      farmer.seasons[seasonId].phonskaUsed = (farmer.seasons[seasonId].phonskaUsed || 0) + phonskaKg;
+      appState.stock.urea = Math.max(0, (appState.stock.urea || 0) - ureaKg);
+      appState.stock.phonska = Math.max(0, (appState.stock.phonska || 0) - phonskaKg);
+
+      const now = new Date();
+      const dateStr = now.toISOString().split('T')[0];
+      const timeStr = now.toTimeString().split(' ')[0];
+      const txId = `TRX-${now.getFullYear()}${String(appState.transactions.length + 1).padStart(3, '0')}`;
+
+      const newTx = {
+        id: txId,
+        timestamp: `${dateStr} ${timeStr}`,
+        date: dateStr,
+        season: seasonId,
+        farmerNik: farmer.nik,
+        farmerName: farmer.name,
+        poktan: farmer.poktan,
+        commodity: farmer.commodity,
+        redeemerMode: posState.redeemerMode,
+        proxyInfo,
+        ureaKg,
+        ureaPricePerKg: pUrea,
+        phonskaKg,
+        phonskaPricePerKg: pPhonska,
+        totalPrice,
+        paymentMethod,
+        signatureDataUrl
+      };
+
+      appState.transactions.push(newTx);
+
+      const noteSuffix = proxyInfo ? ` (Diwakilkan: ${proxyInfo.name})` : '';
+      if (ureaKg > 0) {
+        appState.mutations.push({
+          id: `MUT-${Date.now()}-U`,
+          date: dateStr,
+          ref: txId,
+          type: 'KELUAR',
+          fertilizer: 'urea',
+          kg: ureaKg,
+          note: `Penebusan ${SEASONS[seasonId].label} a.n. ${farmer.name}${noteSuffix}`
+        });
+      }
+      if (phonskaKg > 0) {
+        appState.mutations.push({
+          id: `MUT-${Date.now()}-P`,
+          date: dateStr,
+          ref: txId,
+          type: 'KELUAR',
+          fertilizer: 'phonska',
+          kg: phonskaKg,
+          note: `Penebusan ${SEASONS[seasonId].label} a.n. ${farmer.name}${noteSuffix}`
+        });
+      }
+
+      saveAppState();
+      showToast('Transaksi Berhasil!', `Penebusan ${txId} a.n. ${farmer.name} tersimpan.`, 'success');
+
+      // Reset form inputs
+      document.getElementById('pos-ktp-verified').checked = false;
+      document.getElementById('proxy-nik').value = '';
+      document.getElementById('proxy-name').value = '';
+      document.getElementById('proxy-letter-no').value = '';
+      document.getElementById('proxy-chk-owner-ktp').checked = false;
+      document.getElementById('proxy-chk-rep-ktp').checked = false;
+      document.getElementById('proxy-chk-letter').checked = false;
+      clearSignaturePad();
+      selectPosFarmer(farmer.nik);
+
+      openReceiptModal(txId);
+    }
+
+    // =========================================================================
+    // 9. SIGNATURE CANVAS PAD
+    // =========================================================================
+    const sigCanvas = document.getElementById('signature-pad');
+    const sigCtx = sigCanvas.getContext('2d');
+    let isDrawing = false;
+
+    function resizeSignatureCanvas() {
+      const rect = sigCanvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      sigCanvas.width = rect.width;
+      sigCanvas.height = rect.height;
+      sigCtx.strokeStyle = '#0f172a';
+      sigCtx.lineWidth = 2.4;
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+      posState.hasSignature = false;
+      document.getElementById('sig-placeholder').classList.remove('hidden');
+    }
+
+    function getCanvasCoords(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      isDrawing = true;
+      const pos = getCanvasCoords(e);
+      sigCtx.beginPath();
+      sigCtx.moveTo(pos.x, pos.y);
+      if (!posState.hasSignature) {
+        posState.hasSignature = true;
+        document.getElementById('sig-placeholder').classList.add('hidden');
+        evaluatePosValidation();
+      }
+    }
+
+    function drawMove(e) {
+      if (!isDrawing) return;
+      if (e.cancelable) e.preventDefault();
+      const pos = getCanvasCoords(e);
+      sigCtx.lineTo(pos.x, pos.y);
+      sigCtx.stroke();
+    }
+
+    function endDraw() { isDrawing = false; }
+
+    sigCanvas.addEventListener('mousedown', startDraw);
+    sigCanvas.addEventListener('mousemove', drawMove);
+    window.addEventListener('mouseup', endDraw);
+    sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
+    sigCanvas.addEventListener('touchmove', drawMove, { passive: false });
+    sigCanvas.addEventListener('touchend', endDraw);
+
+    function clearSignaturePad() {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      posState.hasSignature = false;
+      document.getElementById('sig-placeholder').classList.remove('hidden');
+      evaluatePosValidation();
+    }
+
+    // =========================================================================
+    // 10. MODUL DATA RDKK PER KOMODITAS (3 MUSIM TANAM)
+    // =========================================================================
+    function renderRdkkModule() {
+      renderRdkkCommodityPills();
+      renderRdkkTable();
+    }
+
+    function renderRdkkCommodityPills() {
+      const commodities = ['ALL', ...new Set(appState.farmers.map(f => f.commodity))];
+      const container = document.getElementById('rdkk-commodity-pills');
+      container.innerHTML = commodities.map(com => {
+        const count = com === 'ALL'
+          ? appState.farmers.length
+          : appState.farmers.filter(f => f.commodity === com).length;
+        const active = rdkkCommodityFilter === com;
+        return `
+          <button type="button" onclick="setRdkkCommodityFilter('${com}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+            active
+              ? 'bg-agri-600 text-white shadow-xs'
+              : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+          }">
+            <span>${com === 'ALL' ? 'Semua Komoditas' : com}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setRdkkCommodityFilter(com) {
+      rdkkCommodityFilter = com;
+      renderRdkkModule();
+    }
+
+    function renderRdkkTable() {
+      const search = document.getElementById('rdkk-search-input').value.trim().toLowerCase();
+      const filtered = appState.farmers.filter(f => {
+        const matchCom = rdkkCommodityFilter === 'ALL' || f.commodity === rdkkCommodityFilter;
+        const matchText =
+          f.nik.includes(search) ||
+          f.name.toLowerCase().includes(search) ||
+          f.poktan.toLowerCase().includes(search);
+        return matchCom && matchText;
+      });
+
+      // Hitung ringkasan total alokasi & sisa pada filter aktif
+      let totUreaAlloc = 0, totUreaRem = 0, totPhonskaAlloc = 0, totPhonskaRem = 0;
+      filtered.forEach(f => {
+        ['mt1', 'mt2', 'mt3'].forEach(s => {
+          const sd = f.seasons[s];
+          totUreaAlloc += sd.ureaAlloc || 0;
+          totUreaRem += Math.max(0, (sd.ureaAlloc || 0) - (sd.ureaUsed || 0));
+          totPhonskaAlloc += sd.phonskaAlloc || 0;
+          totPhonskaRem += Math.max(0, (sd.phonskaAlloc || 0) - (sd.phonskaUsed || 0));
+        });
+      });
+
+      document.getElementById('rdkk-summary-strip').innerHTML = `
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+          <span class="text-[11px] text-slate-400 font-semibold block">Jumlah Petani (${rdkkCommodityFilter === 'ALL' ? 'Semua' : rdkkCommodityFilter})</span>
+          <strong class="text-lg font-extrabold text-slate-900">${filtered.length} Petani</strong>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-emerald-200">
+          <span class="text-[11px] text-emerald-700 font-semibold block">Total Alokasi Urea (3 Musim)</span>
+          <strong class="text-lg font-extrabold text-emerald-900">${formatKg(totUreaAlloc)}</strong>
+          <span class="text-[11px] text-slate-500 block">Sisa: ${formatKg(totUreaRem)}</span>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-blue-200">
+          <span class="text-[11px] text-blue-700 font-semibold block">Total Alokasi Phonska (3 Musim)</span>
+          <strong class="text-lg font-extrabold text-blue-900">${formatKg(totPhonskaAlloc)}</strong>
+          <span class="text-[11px] text-slate-500 block">Sisa: ${formatKg(totPhonskaRem)}</span>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+          <span class="text-[11px] text-slate-400 font-semibold block">Total Pupuk Tahunan</span>
+          <strong class="text-lg font-extrabold text-slate-900">${formatKg(totUreaAlloc + totPhonskaAlloc)}</strong>
+          <span class="text-[11px] text-slate-500 block">Sisa Gabungan: ${formatKg(totUreaRem + totPhonskaRem)}</span>
+        </div>
+      `;
+
+      const tbody = document.getElementById('rdkk-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">Tidak ada data RDKK yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(f => {
+        const calcSeasonCell = (sKey, type) => {
+          const sd = f.seasons[sKey];
+          const alloc = type === 'urea' ? (sd.ureaAlloc || 0) : (sd.phonskaAlloc || 0);
+          const used = type === 'urea' ? (sd.ureaUsed || 0) : (sd.phonskaUsed || 0);
+          const rem = Math.max(0, alloc - used);
+          return { alloc, used, rem };
+        };
+
+        const m1u = calcSeasonCell('mt1', 'urea');
+        const m1p = calcSeasonCell('mt1', 'phonska');
+        const m2u = calcSeasonCell('mt2', 'urea');
+        const m2p = calcSeasonCell('mt2', 'phonska');
+        const m3u = calcSeasonCell('mt3', 'urea');
+        const m3p = calcSeasonCell('mt3', 'phonska');
+
+        const yrUreaRem = m1u.rem + m2u.rem + m3u.rem;
+        const yrUreaAlloc = m1u.alloc + m2u.alloc + m3u.alloc;
+        const yrPhonskaRem = m1p.rem + m2p.rem + m3p.rem;
+        const yrPhonskaAlloc = m1p.alloc + m2p.alloc + m3p.alloc;
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-3 px-4 border-r border-slate-100">
+              <p class="font-bold text-slate-900">${f.name}</p>
+              <p class="font-mono text-[11px] text-slate-500">${f.nik}</p>
+              <p class="text-[10px] text-slate-400">${f.poktan}</p>
+            </td>
+            <td class="py-3 px-3 border-r border-slate-200">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-agri-50 text-agri-800 border border-agri-200">${f.commodity}</span>
+              <p class="text-[11px] text-slate-500 mt-1">Luas: ${f.landArea} Ha</p>
+            </td>
+
+            <!-- MT-1 -->
+            <td class="py-3 px-2.5 text-right border-r border-slate-100">
+              <strong class="${m1u.rem > 0 ? 'text-emerald-700' : 'text-rose-500'}">${m1u.rem}</strong>
+              <span class="text-slate-400">/${m1u.alloc}</span>
+            </td>
+            <td class="py-3 px-2.5 text-right border-r border-slate-200">
+              <strong class="${m1p.rem > 0 ? 'text-blue-700' : 'text-rose-500'}">${m1p.rem}</strong>
+              <span class="text-slate-400">/${m1p.alloc}</span>
+            </td>
+
+            <!-- MT-2 -->
+            <td class="py-3 px-2.5 text-right border-r border-slate-100">
+              <strong class="${m2u.rem > 0 ? 'text-emerald-700' : 'text-rose-500'}">${m2u.rem}</strong>
+              <span class="text-slate-400">/${m2u.alloc}</span>
+            </td>
+            <td class="py-3 px-2.5 text-right border-r border-slate-200">
+              <strong class="${m2p.rem > 0 ? 'text-blue-700' : 'text-rose-500'}">${m2p.rem}</strong>
+              <span class="text-slate-400">/${m2p.alloc}</span>
+            </td>
+
+            <!-- MT-3 -->
+            <td class="py-3 px-2.5 text-right border-r border-slate-100">
+              <strong class="${m3u.rem > 0 ? 'text-emerald-700' : 'text-rose-500'}">${m3u.rem}</strong>
+              <span class="text-slate-400">/${m3u.alloc}</span>
+            </td>
+            <td class="py-3 px-2.5 text-right border-r border-slate-200">
+              <strong class="${m3p.rem > 0 ? 'text-blue-700' : 'text-rose-500'}">${m3p.rem}</strong>
+              <span class="text-slate-400">/${m3p.alloc}</span>
+            </td>
+
+            <!-- Total Tahunan -->
+            <td class="py-3 px-2.5 text-right bg-emerald-50/40 border-r border-slate-100 font-bold text-emerald-900">
+              ${yrUreaRem} <span class="font-normal text-slate-400">/${yrUreaAlloc}</span>
+            </td>
+            <td class="py-3 px-2.5 text-right bg-blue-50/40 border-r border-slate-200 font-bold text-blue-900">
+              ${yrPhonskaRem} <span class="font-normal text-slate-400">/${yrPhonskaAlloc}</span>
+            </td>
+
+            <!-- Aksi -->
+            <td class="py-3 px-3 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openEditRdkkModal('${f.nik}')" title="Edit Alokasi 3 Musim" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+                  <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="goToPosFromRdkk('${f.nik}')" class="px-2.5 py-1.5 rounded-lg bg-agri-600 hover:bg-agri-700 text-white font-bold text-[11px]">
+                  Tebus
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function goToPosFromRdkk(nik) {
+      switchTab('pos');
+      selectPosFarmer(nik);
+    }
+
+    function openAddRdkkModal() {
+      document.getElementById('rdkk-modal-title').innerHTML = `<i data-lucide="user-plus" class="w-4 h-4 text-agri-400"></i><span>Tambah Petani Baru ke RDKK (3 Musim)</span>`;
+      document.getElementById('rf-edit-mode').value = 'add';
+      document.getElementById('rf-nik').disabled = false;
+      document.getElementById('rf-nik').value = '';
+      document.getElementById('rf-name').value = '';
+      document.getElementById('rf-commodity').value = 'Padi';
+      document.getElementById('rf-poktan').value = 'Poktan Tani Subur';
+      document.getElementById('rf-land').value = '1.0';
+      document.getElementById('rf-mt1-urea').value = '150';
+      document.getElementById('rf-mt1-phonska').value = '100';
+      document.getElementById('rf-mt2-urea').value = '150';
+      document.getElementById('rf-mt2-phonska').value = '100';
+      document.getElementById('rf-mt3-urea').value = '50';
+      document.getElementById('rf-mt3-phonska').value = '50';
+      openModal('rdkk-modal');
+    }
+
+    function openEditRdkkModal(nik) {
+      const f = appState.farmers.find(item => item.nik === nik);
+      if (!f) return;
+
+      document.getElementById('rdkk-modal-title').innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 text-agri-400"></i><span>Edit Alokasi RDKK 3 Musim - ${f.name}</span>`;
+      document.getElementById('rf-edit-mode').value = 'edit';
+      document.getElementById('rf-nik').value = f.nik;
+      document.getElementById('rf-nik').disabled = true;
+      document.getElementById('rf-name').value = f.name;
+      document.getElementById('rf-commodity').value = f.commodity;
+      document.getElementById('rf-poktan').value = f.poktan;
+      document.getElementById('rf-land').value = f.landArea;
+
+      document.getElementById('rf-mt1-urea').value = f.seasons.mt1.ureaAlloc;
+      document.getElementById('rf-mt1-phonska').value = f.seasons.mt1.phonskaAlloc;
+      document.getElementById('rf-mt2-urea').value = f.seasons.mt2.ureaAlloc;
+      document.getElementById('rf-mt2-phonska').value = f.seasons.mt2.phonskaAlloc;
+      document.getElementById('rf-mt3-urea').value = f.seasons.mt3.ureaAlloc;
+      document.getElementById('rf-mt3-phonska').value = f.seasons.mt3.phonskaAlloc;
+      openModal('rdkk-modal');
+    }
+
+    function handleSaveRdkkFarmer(e) {
+      e.preventDefault();
+      const mode = document.getElementById('rf-edit-mode').value;
+      const nik = document.getElementById('rf-nik').value.trim();
+      const name = document.getElementById('rf-name').value.trim();
+      const commodity = document.getElementById('rf-commodity').value;
+      const poktan = document.getElementById('rf-poktan').value.trim();
+      const landArea = parseFloat(document.getElementById('rf-land').value) || 1.0;
+
+      const m1u = parseInt(document.getElementById('rf-mt1-urea').value, 10) || 0;
+      const m1p = parseInt(document.getElementById('rf-mt1-phonska').value, 10) || 0;
+      const m2u = parseInt(document.getElementById('rf-mt2-urea').value, 10) || 0;
+      const m2p = parseInt(document.getElementById('rf-mt2-phonska').value, 10) || 0;
+      const m3u = parseInt(document.getElementById('rf-mt3-urea').value, 10) || 0;
+      const m3p = parseInt(document.getElementById('rf-mt3-phonska').value, 10) || 0;
+
+      if (mode === 'add') {
+        if (!/^\d{16}$/.test(nik)) {
+          showToast('NIK Tidak Valid', 'NIK KTP wajib tepat 16 digit angka.', 'error');
+          return;
+        }
+        if (appState.farmers.some(f => f.nik === nik)) {
+          showToast('NIK Sudah Ada', 'Petani dengan NIK ini sudah terdaftar di e-RDKK.', 'error');
+          return;
+        }
+        appState.farmers.unshift({
+          nik,
+          name,
+          poktan,
+          commodity,
+          landArea,
+          seasons: {
+            mt1: { ureaAlloc: m1u, ureaUsed: 0, phonskaAlloc: m1p, phonskaUsed: 0 },
+            mt2: { ureaAlloc: m2u, ureaUsed: 0, phonskaAlloc: m2p, phonskaUsed: 0 },
+            mt3: { ureaAlloc: m3u, ureaUsed: 0, phonskaAlloc: m3p, phonskaUsed: 0 }
+          }
+        });
+        showToast('Petani Ditambahkan', `${name} (${commodity}) berhasil masuk ke RDKK 3 musim.`, 'success');
+      } else {
+        const existing = appState.farmers.find(f => f.nik === nik);
+        if (existing) {
+          existing.name = name;
+          existing.commodity = commodity;
+          existing.poktan = poktan;
+          existing.landArea = landArea;
+          existing.seasons.mt1.ureaAlloc = m1u;
+          existing.seasons.mt1.phonskaAlloc = m1p;
+          existing.seasons.mt2.ureaAlloc = m2u;
+          existing.seasons.mt2.phonskaAlloc = m2p;
+          existing.seasons.mt3.ureaAlloc = m3u;
+          existing.seasons.mt3.phonskaAlloc = m3p;
+          showToast('RDKK Diperbarui', `Alokasi 3 musim untuk ${name} telah diperbarui.`, 'success');
+        }
+      }
+
+      saveAppState();
+      closeModal('rdkk-modal');
+      renderRdkkModule();
+    }
+
+    function exportRdkkCSV() {
+      const headers = [
+        'NIK', 'Nama_Petani', 'Poktan', 'Komoditas', 'Luas_Ha',
+        'MT1_Urea_Alokasi_kg', 'MT1_Urea_Sisa_kg', 'MT1_Phonska_Alokasi_kg', 'MT1_Phonska_Sisa_kg',
+        'MT2_Urea_Alokasi_kg', 'MT2_Urea_Sisa_kg', 'MT2_Phonska_Alokasi_kg', 'MT2_Phonska_Sisa_kg',
+        'MT3_Urea_Alokasi_kg', 'MT3_Urea_Sisa_kg', 'MT3_Phonska_Alokasi_kg', 'MT3_Phonska_Sisa_kg'
+      ];
+
+      const rows = appState.farmers.map(f => {
+        const s = f.seasons;
+        return [
+          `"${f.nik}"`, `"${f.name}"`, `"${f.poktan}"`, `"${f.commodity}"`, f.landArea,
+          s.mt1.ureaAlloc, Math.max(0, s.mt1.ureaAlloc - s.mt1.ureaUsed),
+          s.mt1.phonskaAlloc, Math.max(0, s.mt1.phonskaAlloc - s.mt1.phonskaUsed),
+          s.mt2.ureaAlloc, Math.max(0, s.mt2.ureaAlloc - s.mt2.ureaUsed),
+          s.mt2.phonskaAlloc, Math.max(0, s.mt2.phonskaAlloc - s.mt2.phonskaUsed),
+          s.mt3.ureaAlloc, Math.max(0, s.mt3.ureaAlloc - s.mt3.ureaUsed),
+          s.mt3.phonskaAlloc, Math.max(0, s.mt3.phonskaAlloc - s.mt3.phonskaUsed)
+        ].join(',');
+      });
+
+      downloadCsvFile([headers.join(','), ...rows].join('\n'), `Data_RDKK_3Musim_${new Date().toISOString().split('T')[0]}.csv`);
+      showToast('Export RDKK Berhasil', 'File CSV data RDKK 3 musim berhasil diunduh.', 'success');
+    }
+
+    // =========================================================================
+    // 11. ARSIP BERKAS & FORMULIR KIOS (INDEXEDDB) + TEMPLATE SURAT KUASA
+    // =========================================================================
+    async function updateSidebarVaultBadge() {
+      try {
+        const docs = await getAllVaultDocuments();
+        document.getElementById('sidebar-vault-count').textContent = docs.length;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function renderVaultModule() {
+      const docs = await getAllVaultDocuments();
+      document.getElementById('sidebar-vault-count').textContent = docs.length;
+
+      // Render Folder Cards
+      const folderBox = document.getElementById('vault-folder-cards');
+      folderBox.innerHTML = VAULT_CATEGORIES.map(cat => {
+        const count = docs.filter(d => d.category === cat.id).length;
+        return `
+          <div onclick="selectVaultFolder('${cat.id}')" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-agri-400 shadow-xs cursor-pointer transition-all flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="p-2.5 rounded-xl bg-agri-50 text-agri-700 shrink-0">
+                <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-xs text-slate-900">${cat.name}</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">${cat.desc}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${count > 0 ? 'bg-agri-100 text-agri-800' : 'bg-slate-100 text-slate-500'} shrink-0">
+              ${count} file
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      renderVaultFiles(docs);
+      lucide.createIcons();
+    }
+
+    function selectVaultFolder(catId) {
+      document.getElementById('vault-category-filter').value = catId;
+      renderVaultFiles();
+    }
+
+    async function renderVaultFiles(preloadedDocs = null) {
+      const docs = preloadedDocs || await getAllVaultDocuments();
+      const catFilter = document.getElementById('vault-category-filter').value;
+      const catObj = VAULT_CATEGORIES.find(c => c.id === catFilter);
+
+      document.getElementById('vault-filter-badge').textContent = catObj ? catObj.name : 'Semua Kategori';
+
+      const filtered = docs
+        .filter(d => !catFilter || d.category === catFilter)
+        .sort((a, b) => b.uploadedAt - a.uploadedAt);
+
+      const listEl = document.getElementById('vault-files-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-10 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="folder-open" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-700">Belum ada berkas tersimpan di folder ini</p>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">Klik tombol <strong>"Upload Berkas / Formulir"</strong> di kanan atas untuk menyimpan scan formulir, PDF surat kuasa, atau dokumen RDKK Anda.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(doc => {
+        const folder = VAULT_CATEGORIES.find(c => c.id === doc.category);
+        const canPreview = doc.mimeType.startsWith('image/') || doc.mimeType === 'application/pdf';
+        return `
+          <div class="p-4 hover:bg-slate-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="p-2.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="font-bold text-sm text-slate-900 truncate">${doc.title}</h4>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-agri-50 text-agri-800 border border-agri-200">${folder ? folder.name : doc.category}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5 truncate">
+                  File: <span class="font-mono">${doc.fileName}</span> • ${formatFileSize(doc.fileSize)} • Diunggah ${doc.uploadDate}
+                </p>
+                ${doc.note ? `<p class="text-xs text-slate-600 mt-1 italic">"${doc.note}"</p>` : ''}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+              ${canPreview ? `
+                <button onclick="previewVaultDoc('${doc.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i> Lihat
+                </button>
+              ` : ''}
+              <button onclick="downloadVaultDoc('${doc.id}')" class="px-3 py-1.5 rounded-lg bg-agri-50 hover:bg-agri-600 text-agri-700 hover:text-white border border-agri-200 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh
+              </button>
+              <button onclick="removeVaultDoc('${doc.id}')" title="Hapus Berkas" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 transition-colors">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openUploadDocModal() {
+      document.getElementById('up-title').value = '';
+      document.getElementById('up-file').value = '';
+      document.getElementById('up-note').value = '';
+      const currentFilter = document.getElementById('vault-category-filter').value;
+      if (currentFilter) document.getElementById('up-category').value = currentFilter;
+      openModal('upload-doc-modal');
+    }
+
+    async function handleUploadDocument(e) {
+      e.preventDefault();
+      const category = document.getElementById('up-category').value;
+      const title = document.getElementById('up-title').value.trim();
+      const note = document.getElementById('up-note').value.trim();
+      const fileInput = document.getElementById('up-file');
+      const file = fileInput.files[0];
+
+      if (!file) return;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const blob = new Blob([arrayBuffer], { type: file.type });
+
+        const docRecord = {
+          id: `DOC-${Date.now()}`,
+          category,
+          title,
+          note,
+          fileName: file.name,
+          fileSize: file.size,
+          mimeType: file.type || 'application/octet-stream',
+          uploadDate: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+          uploadedAt: Date.now(),
+          fileBlob: blob
+        };
+
+        await saveVaultDocument(docRecord);
+        closeModal('upload-doc-modal');
+        renderVaultModule();
+        showToast('Berkas Tersimpan Permanen', `"${title}" berhasil diunggah ke arsip kios.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal Mengunggah', 'Terjadi kesalahan saat menyimpan berkas ke browser.', 'error');
+      }
+    }
+
+    async function previewVaultDoc(id) {
+      const docs = await getAllVaultDocuments();
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+
+      if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
+      currentPreviewUrl = URL.createObjectURL(doc.fileBlob);
+
+      document.getElementById('prev-doc-title').textContent = doc.title;
+      document.getElementById('prev-doc-meta').textContent = `${doc.fileName} (${formatFileSize(doc.fileSize)})`;
+      document.getElementById('prev-doc-download-btn').onclick = () => downloadVaultDoc(doc.id);
+
+      const contentBox = document.getElementById('prev-doc-content');
+      if (doc.mimeType.startsWith('image/')) {
+        contentBox.innerHTML = `<img src="${currentPreviewUrl}" alt="${doc.title}" class="max-h-full max-w-full object-contain rounded-lg shadow" />`;
+      } else if (doc.mimeType === 'application/pdf') {
+        contentBox.innerHTML = `<iframe src="${currentPreviewUrl}" class="w-full h-full rounded-lg border border-slate-300"></iframe>`;
+      } else {
+        contentBox.innerHTML = `<p class="text-sm text-slate-600">Pratinjau tidak tersedia untuk format ini. Silakan klik tombol Unduh.</p>`;
+      }
+
+      openModal('preview-doc-modal');
+    }
+
+    function closePreviewModal() {
+      if (currentPreviewUrl) {
+        URL.revokeObjectURL(currentPreviewUrl);
+        currentPreviewUrl = null;
+      }
+      closeModal('preview-doc-modal');
+    }
+
+    async function downloadVaultDoc(id) {
+      const docs = await getAllVaultDocuments();
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+
+      const url = URL.createObjectURL(doc.fileBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = doc.fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function removeVaultDoc(id) {
+      await deleteVaultDocument(id);
+      renderVaultModule();
+      showToast('Berkas Dihapus', 'Dokumen telah dihapus dari penyimpanan arsip.', 'warning');
+    }
+
+    // Cetak Template Blanko Surat Kuasa Penebusan Pupuk Subsidi
+    function printProxyLetterTemplate() {
+      const printBox = document.getElementById('print-container');
+      printBox.classList.remove('hidden');
+      printBox.innerHTML = `
+        <div style="font-family: Arial, sans-serif; max-width: 720px; margin: 0 auto; color: #000; line-height: 1.5; font-size: 13px;">
+          <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 18px;">
+            <h2 style="margin: 0; font-size: 16px; text-transform: uppercase;">SURAT KUASA PENEBUSAN PUPUK BERSUBSIDI</h2>
+            <p style="margin: 2px 0 0 0; font-size: 12px;">Kios Pupuk Lengkap (KPL) Resmi • Kelompok Tani (POKTAN)</p>
+          </div>
+
+          <p>Yang bertanda tangan di bawah ini (<strong>Pemilik Kuota e-RDKK</strong>):</p>
+          <table style="width: 100%; margin-bottom: 12px; border-collapse: collapse;">
+            <tr><td style="width: 180px; padding: 3px 0;">Nama Lengkap (Sesuai KTP)</td><td>: ....................................................................................</td></tr>
+            <tr><td style="padding: 3px 0;">NIK (16 Digit)</td><td>: ....................................................................................</td></tr>
+            <tr><td style="padding: 3px 0;">Kelompok Tani / Komoditas</td><td>: ........................................... / .....................................</td></tr>
+            <tr><td style="padding: 3px 0;">Alamat Desa / Kecamatan</td><td>: ....................................................................................</td></tr>
+          </table>
+
+          <p>Dengan ini memberikan kuasa penuh kepada (<strong>Penerima Kuasa / Perwakilan Penebus</strong>):</p>
+          <table style="width: 100%; margin-bottom: 12px; border-collapse: collapse;">
+            <tr><td style="width: 180px; padding: 3px 0;">Nama Lengkap Perwakilan</td><td>: ....................................................................................</td></tr>
+            <tr><td style="padding: 3px 0;">NIK Perwakilan (16 Digit)</td><td>: ....................................................................................</td></tr>
+            <tr><td style="padding: 3px 0;">Hubungan dengan Pemberi Kuasa</td><td>: ....................................................................................</td></tr>
+            <tr><td style="padding: 3px 0;">Alamat</td><td>: ....................................................................................</td></tr>
+          </table>
+
+          <p>Untuk melakukan penebusan dan pengambilan pupuk bersubsidi sesuai alokasi e-RDKK saya pada <strong>Musim Tanam (MT-1 / MT-2 / MT-3)</strong> di Kios Pupuk Lengkap (KPL) dengan rincian:</p>
+          <table style="width: 100%; border: 1px solid #000; border-collapse: collapse; margin-bottom: 14px;">
+            <tr style="background: #f2f2f2;">
+              <th style="border: 1px solid #000; padding: 6px; text-align: left;">Jenis Pupuk Subsidi</th>
+              <th style="border: 1px solid #000; padding: 6px; text-align: center;">Jumlah Tebus (kg)</th>
+              <th style="border: 1px solid #000; padding: 6px; text-align: left;">Keterangan</th>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; padding: 8px;">1. Pupuk Urea</td>
+              <td style="border: 1px solid #000; padding: 8px; text-align: center;">................... kg</td>
+              <td style="border: 1px solid #000; padding: 8px;"></td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; padding: 8px;">2. Pupuk NPK Phonska</td>
+              <td style="border: 1px solid #000; padding: 8px; text-align: center;">................... kg</td>
+              <td style="border: 1px solid #000; padding: 8px;"></td>
+            </tr>
+          </table>
+
+          <p style="font-size: 12px;">Demikian surat kuasa ini dibuat dengan sebenar-benarnya dilampiri fotokopi/KTP asli kedua belah pihak untuk dipergunakan sebagaimana mestinya.</p>
+
+          <table style="width: 100%; margin-top: 28px; text-align: center;">
+            <tr>
+              <td style="width: 33%;">Penerima Kuasa,<br><br><br><br>( .................................... )</td>
+              <td style="width: 33%;">Mengetahui Ketua Poktan,<br><br><br><br>( .................................... )</td>
+              <td style="width: 33%;">Pemberi Kuasa (Pemilik RDKK),<br><span style="font-size: 10px; color: #555;">Materai Rp 10.000</span><br><br><br>( .................................... )</td>
+            </tr>
+          </table>
+        </div>
+      `;
+      window.print();
+      printBox.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 12. MODUL STOK MASUK (DO DISTRIBUTOR)
+    // =========================================================================
+    function renderStockModule() {
+      document.getElementById('do-date').value = new Date().toISOString().split('T')[0];
+      const tbody = document.getElementById('stock-mutations-body');
+      const list = [...appState.mutations].reverse();
+      tbody.innerHTML = list.map(m => {
+        const isIn = m.type === 'MASUK';
+        const fertLabel = m.fertilizer === 'urea' ? 'Pupuk Urea' : 'NPK Phonska';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4">
+              <p class="font-semibold text-slate-800">${m.date}</p>
+              <p class="font-mono text-[11px] text-slate-400">${m.ref}</p>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isIn ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${isIn ? '+ DO MASUK' : '- PENJUALAN'}
+              </span>
+            </td>
+            <td class="py-3 px-4 font-bold text-slate-800">${fertLabel}</td>
+            <td class="py-3 px-4 text-right font-extrabold ${isIn ? 'text-emerald-700' : 'text-slate-700'}">
+              ${isIn ? '+' : '-'}${formatKg(m.kg)}
+            </td>
+            <td class="py-3 px-4 text-slate-500">${m.note}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handleAddStockDO(e) {
+      e.preventDefault();
+      const doNum = document.getElementById('do-number').value.trim();
+      const date = document.getElementById('do-date').value;
+      const fert = document.getElementById('do-fertilizer').value;
+      const kgQty = parseFloat(document.getElementById('do-kg-qty').value) || 0;
+      const supplier = document.getElementById('do-supplier').value.trim();
+
+      if (kgQty <= 0) return;
+
+      appState.stock[fert] = (appState.stock[fert] || 0) + kgQty;
+      appState.mutations.push({
+        id: `MUT-${Date.now()}`,
+        date,
+        ref: doNum,
+        type: 'MASUK',
+        fertilizer: fert,
+        kg: kgQty,
+        note: `DO Masuk dari ${supplier}`
+      });
+
+      saveAppState();
+      document.getElementById('do-number').value = '';
+      renderStockModule();
+      showToast('Stok Bertambah', `Penerimaan ${doNum} (+${formatKg(kgQty)}) berhasil disimpan.`, 'success');
+    }
+
+    // =========================================================================
+    // 13. RIWAYAT TRANSAKSI, STRUK CETAK & LAPORAN F6 (CSV)
+    // =========================================================================
+    function renderHistoryTable() {
+      const q = document.getElementById('history-search').value.trim().toLowerCase();
+      const seasonFilter = document.getElementById('history-season-filter').value;
+      const modeFilter = document.getElementById('history-mode-filter').value;
+
+      const filtered = [...appState.transactions].reverse().filter(tx => {
+        const proxyMatch = tx.proxyInfo
+          ? (tx.proxyInfo.name.toLowerCase().includes(q) || tx.proxyInfo.nik.includes(q))
+          : false;
+        const matchText =
+          tx.id.toLowerCase().includes(q) ||
+          tx.farmerNik.includes(q) ||
+          tx.farmerName.toLowerCase().includes(q) ||
+          proxyMatch;
+        const matchSeason = !seasonFilter || tx.season === seasonFilter;
+        const matchMode = !modeFilter || tx.redeemerMode === modeFilter;
+        return matchText && matchSeason && matchMode;
+      });
+
+      const tbody = document.getElementById('history-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada riwayat transaksi yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(tx => `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-3.5 px-4">
+            <span class="font-mono font-bold text-slate-900">${tx.id}</span>
+            <span class="ml-1.5 px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">${SEASONS[tx.season].label}</span>
+            <p class="text-[11px] text-slate-400 mt-0.5">${tx.timestamp}</p>
+          </td>
+          <td class="py-3.5 px-4">
+            <p class="font-bold text-slate-900">${tx.farmerName}</p>
+            <p class="font-mono text-[11px] text-slate-500">${tx.farmerNik}</p>
+            <span class="text-[10px] font-semibold text-agri-700">${tx.commodity}</span>
+          </td>
+          <td class="py-3.5 px-4">
+            ${tx.redeemerMode === 'proxy' && tx.proxyInfo ? `
+              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Diwakilkan (Orang Luar)</span>
+              <p class="font-semibold text-slate-800 mt-0.5">${tx.proxyInfo.name}</p>
+              <p class="font-mono text-[10px] text-slate-500">NIK: ${tx.proxyInfo.nik}</p>
+            ` : `
+              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Penebus Langsung</span>
+            `}
+          </td>
+          <td class="py-3.5 px-4 text-right font-bold text-emerald-800">${tx.ureaKg > 0 ? formatKg(tx.ureaKg) : '-'}</td>
+          <td class="py-3.5 px-4 text-right font-bold text-blue-800">${tx.phonskaKg > 0 ? formatKg(tx.phonskaKg) : '-'}</td>
+          <td class="py-3.5 px-4 text-right font-extrabold text-slate-900">${formatRupiah(tx.totalPrice)}</td>
+          <td class="py-3.5 px-4 text-center">
+            <button onclick="openReceiptModal('${tx.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-900 hover:bg-agri-700 text-white font-semibold rounded-lg transition-colors">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>Struk</span>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function buildReceiptHtml(tx) {
+      return `
+        <div class="text-center border-b-2 border-dashed border-slate-300 pb-3">
+          <p class="font-extrabold text-base text-slate-900 uppercase">KIOS PUPUK LENGKAP (KPL)</p>
+          <p class="font-bold text-agri-700">KPL AGRO MAKMUR SEJAHTERA</p>
+          <p class="text-slate-500 text-[11px]">Kode Kios: KPL-JB-320901 • Bukti Penebusan Subsidi</p>
+        </div>
+
+        <div class="space-y-1 border-b border-dashed border-slate-300 py-2.5">
+          <div class="flex justify-between"><span class="text-slate-500">No. Struk:</span><span class="font-mono font-bold">${tx.id}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Waktu:</span><span>${tx.timestamp}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Musim Tanam:</span><span class="font-bold">${SEASONS[tx.season].fullName}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Pembayaran:</span><span>${tx.paymentMethod}</span></div>
+        </div>
+
+        <div class="space-y-1 border-b border-dashed border-slate-300 py-2.5">
+          <p class="font-bold text-slate-900 uppercase text-[11px]">Pemilik Kuota e-RDKK:</p>
+          <div class="flex justify-between"><span class="text-slate-500">Nama Petani:</span><span class="font-bold">${tx.farmerName}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">NIK Pemilik:</span><span class="font-mono">${tx.farmerNik}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Komoditas / Poktan:</span><span>${tx.commodity} / ${tx.poktan}</span></div>
+        </div>
+
+        ${tx.redeemerMode === 'proxy' && tx.proxyInfo ? `
+          <div class="space-y-1 border-b border-dashed border-amber-300 bg-amber-50/70 p-2.5 rounded-lg my-2">
+            <p class="font-bold text-amber-950 uppercase text-[11px]">Identitas Perwakilan / Penerima Kuasa:</p>
+            <div class="flex justify-between"><span class="text-amber-800">Nama Pengambil:</span><span class="font-bold text-amber-950">${tx.proxyInfo.name}</span></div>
+            <div class="flex justify-between"><span class="text-amber-800">NIK Pengambil:</span><span class="font-mono">${tx.proxyInfo.nik}</span></div>
+            <div class="flex justify-between"><span class="text-amber-800">Dasar Kuasa:</span><span>${tx.proxyInfo.relation}</span></div>
+            <div class="flex justify-between"><span class="text-amber-800">No. Surat Kuasa:</span><span class="font-mono">${tx.proxyInfo.letterNo}</span></div>
+          </div>
+        ` : ''}
+
+        <div class="space-y-2 border-b border-dashed border-slate-300 py-2.5">
+          <p class="font-bold text-slate-900 uppercase text-[11px]">Rincian Penebusan (Satuan Kg):</p>
+          ${tx.ureaKg > 0 ? `
+            <div class="flex justify-between">
+              <span>Pupuk Urea (${tx.ureaKg} kg × ${formatRupiah(tx.ureaPricePerKg)})</span>
+              <span class="font-bold">${formatRupiah(tx.ureaKg * tx.ureaPricePerKg)}</span>
+            </div>
+          ` : ''}
+          ${tx.phonskaKg > 0 ? `
+            <div class="flex justify-between">
+              <span>NPK Phonska (${tx.phonskaKg} kg × ${formatRupiah(tx.phonskaPricePerKg)})</span>
+              <span class="font-bold">${formatRupiah(tx.phonskaKg * tx.phonskaPricePerKg)}</span>
+            </div>
+          ` : ''}
+          <div class="flex justify-between items-center pt-2 border-t border-slate-200 text-sm font-extrabold text-slate-900">
+            <span>TOTAL DIBAYAR</span>
+            <span class="text-agri-700">${formatRupiah(tx.totalPrice)}</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <div>
+            <p class="font-bold text-emerald-700">✔ Berkas & Kuota Sah</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">${tx.redeemerMode === 'proxy' ? 'Penebusan via Surat Kuasa' : 'Penebusan Langsung'}</p>
+          </div>
+          <div class="text-center">
+            <p class="text-[10px] text-slate-400 mb-1">TTD ${tx.redeemerMode === 'proxy' ? 'Perwakilan' : 'Petani'}</p>
+            <img src="${tx.signatureDataUrl}" alt="TTD" class="h-14 w-28 object-contain border border-slate-200 rounded bg-slate-50 mx-auto" />
+          </div>
+        </div>
+      `;
+    }
+
+    function openReceiptModal(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      currentReceiptTxId = txId;
+      document.getElementById('receipt-modal-body').innerHTML = buildReceiptHtml(tx);
+      openModal('receipt-modal');
+    }
+
+    function printCurrentReceipt() {
+      const tx = appState.transactions.find(t => t.id === currentReceiptTxId);
+      if (!tx) return;
+      const printBox = document.getElementById('print-container');
+      printBox.classList.remove('hidden');
+      printBox.innerHTML = `<div style="max-width: 380px; margin: 0 auto; font-size: 12px;">${buildReceiptHtml(tx)}</div>`;
+      window.print();
+      printBox.classList.add('hidden');
+    }
+
+    function exportTransactionsCSV() {
+      if (appState.transactions.length === 0) {
+        showToast('Data Kosong', 'Belum ada transaksi untuk diekspor.', 'warning');
+        return;
+      }
+      const headers = [
+        'No_Struk', 'Waktu', 'Musim_Tanam', 'NIK_Pemilik_RDKK', 'Nama_Pemilik_RDKK',
+        'Komoditas', 'Jenis_Penebus', 'NIK_Perwakilan', 'Nama_Perwakilan', 'No_Surat_Kuasa',
+        'Urea_kg', 'Harga_Urea_kg', 'Phonska_kg', 'Harga_Phonska_kg', 'Total_Bayar_Rp'
+      ];
+
+      const rows = appState.transactions.map(tx => [
+        tx.id,
+        tx.timestamp,
+        SEASONS[tx.season].label,
+        `"${tx.farmerNik}"`,
+        `"${tx.farmerName}"`,
+        `"${tx.commodity}"`,
+        tx.redeemerMode === 'proxy' ? 'Diwakilkan' : 'Langsung',
+        tx.proxyInfo ? `"${tx.proxyInfo.nik}"` : '-',
+        tx.proxyInfo ? `"${tx.proxyInfo.name}"` : '-',
+        tx.proxyInfo ? `"${tx.proxyInfo.letterNo}"` : '-',
+        tx.ureaKg,
+        tx.ureaPricePerKg,
+        tx.phonskaKg,
+        tx.phonskaPricePerKg,
+        tx.totalPrice
+      ].join(','));
+
+      downloadCsvFile([headers.join(','), ...rows].join('\n'), `Laporan_F6_KPL_${new Date().toISOString().split('T')[0]}.csv`);
+      showToast('Export F6 Berhasil', 'Laporan penyaluran F6 berhasil diunduh.', 'success');
+    }
+
+    function downloadCsvFile(csvString, filename) {
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // =========================================================================
+    // 14. PENGATURAN HARGA PUPUK KIOS & MODAL HELPERS
+    // =========================================================================
+    function openPriceModal() {
+      document.getElementById('cfg-price-urea').value = appState.prices.urea;
+      document.getElementById('cfg-price-phonska').value = appState.prices.phonska;
+      updatePriceModalPreview();
+      openModal('price-modal');
+    }
+
+    function updatePriceModalPreview() {
+      const u = parseInt(document.getElementById('cfg-price-urea').value, 10) || 0;
+      const p = parseInt(document.getElementById('cfg-price-phonska').value, 10) || 0;
+      document.getElementById('cfg-prev-urea').textContent = `Setara ${formatRupiah(u * 50)} per 50 kg`;
+      document.getElementById('cfg-prev-phonska').textContent = `Setara ${formatRupiah(p * 50)} per 50 kg`;
+    }
+
+    function resetDefaultPrices() {
+      document.getElementById('cfg-price-urea').value = 1800;
+      document.getElementById('cfg-price-phonska').value = 1840;
+      updatePriceModalPreview();
+    }
+
+    function handleSavePrices(e) {
+      e.preventDefault();
+      const u = parseInt(document.getElementById('cfg-price-urea').value, 10);
+      const p = parseInt(document.getElementById('cfg-price-phonska').value, 10);
+      if (u <= 0 || p <= 0) return;
+
+      appState.prices.urea = u;
+      appState.prices.phonska = p;
+      saveAppState();
+      syncPriceLabelsEverywhere();
+      closeModal('price-modal');
+      renderDashboard();
+      evaluatePosValidation();
+      showToast('Harga Diperbarui', `Urea ${formatRupiah(u)}/kg & Phonska ${formatRupiah(p)}/kg diterapkan.`, 'success');
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmResetSimulasi() {
+      appState = getInitialSeedData();
+      saveAppState();
+      posState.selectedFarmerNik = null;
+      document.getElementById('pos-farmer-search').value = '';
+      document.getElementById('pos-selected-farmer-card').classList.add('hidden');
+      clearSignaturePad();
+      closeModal('reset-modal');
+      switchTab('dashboard');
+      showToast('Data Direset', 'Data simulasi transaksi, stok, dan RDKK dikembalikan ke awal.', 'success');
+    }
+
+    // =========================================================================
+    // 15. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('tab-pos').classList.contains('hidden')) {
+        resizeSignatureCanvas();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      syncPriceLabelsEverywhere();
+      updateSidebarVaultBadge();
+      switchTab('dashboard');
+    });
+  </script>
+</body>
+</html>

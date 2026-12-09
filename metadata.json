@@ -1,0 +1,6 @@
+{
+  "name": "ERP Kios Pupuk Bersubsidi (KPL) - RDKK 3 Musim",
+  "description": "Aplikasi ERP profesional untuk Kios Pupuk Lengkap (KPL) mengelola e-RDKK 3 musim tanam, POS penjualan kg, penebusan via surat kuasa, arsip berkas, dan laporan F6.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
